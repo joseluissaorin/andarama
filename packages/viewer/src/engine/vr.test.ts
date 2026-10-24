@@ -9,6 +9,7 @@ import { FADE_IN_MS, FADE_OUT_MS } from "./xr/transition.js";
 import { GazeDwell, GAZE_GRACE_MS, GAZE_STICKY_FACTOR, gazeHitRadius } from "./xr/gaze.js";
 import { isPhysicalPointer, isTrackedPointer, XrInput } from "./xr/input.js";
 import { fitTextureSize, MAX_ENV_TEXTURE } from "./xr/render.js";
+import { FLAT_DISTANCE, flatModelMatrix, flatPlaneSize, flatPoint, transformPoint } from "./xr/flat.js";
 import { embedThumbnail, panelImageUrls, youtubeId, type VrPdfDocument } from "./xr/panel.js";
 import {
   angleDiff,
@@ -51,13 +52,17 @@ interface Montaje {
   bloqueo: { valor: VrNavigationBlock | null };
 }
 
-function montar(hotspots: VrHotspot[], llegadas: Record<string, number> = {}): Montaje {
+function montar(
+  hotspots: VrHotspot[],
+  llegadas: Record<string, number> = {},
+  entorno?: (target: string | null) => Promise<VrEnvironment>,
+): Montaje {
   const navegaciones: Montaje["navegaciones"] = [];
   const vista = { yaw: 0, pitch: 0 };
   const bloqueo: Montaje["bloqueo"] = { valor: null };
   const env: VrEnvironment = { element: {} as TexImageSource, stereo: "mono", dynamic: false };
   const callbacks: VrCallbacks = {
-    getEnvironment: async () => env,
+    getEnvironment: async () => (entorno != null ? entorno(navegaciones.at(-1)?.target ?? null) : env),
     getHotspots: () => hotspots,
     onNavigate: async (target, hs) => {
       navegaciones.push({ target, hotspot: hs });
@@ -84,6 +89,9 @@ type Interno = {
   transition: { frame(now: number): number };
   resolveArrival(headYaw: number): void;
   hotspotCenter(hs: VrHotspot): Vec3;
+  scene: { env: VrEnvironment } | null;
+  pendingArrivalYaw: number | null;
+  hotspotsHidden: boolean;
 };
 const interno = (vr: VRManager): Interno => vr as unknown as Interno;
 
@@ -451,5 +459,71 @@ describe("Meta Quest: PDF y vídeos de YouTube dentro de las gafas (7-10-2026)",
     expect(embedThumbnail(hs)).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
     expect(panelImageUrls(hs, { url: (u) => u })).toEqual(["https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"]);
     expect(embedThumbnail({ ...hs, provider: "vimeo" } as Hotspot)).toBeNull();
+  });
+});
+
+describe("Meta Quest: escenas planas y escenas sin imagen para VR (24-10-2026)", () => {
+  const mapa: VrEnvironment = { element: {} as TexImageSource, stereo: "mono", dynamic: false, flat: { aspect: 1843 / 1200 } };
+
+  it("saltar a una escena plana la pone delante de la cabeza, sin mirar a la vista del visor", async () => {
+    const puerta = hotspot("al-mapa", "navigation", { target: "mapa" });
+    // El visor plano de una escena plana no tiene yaw con sentido
+    const m = montar([puerta], { mapa: 2.4 }, async () => mapa);
+    await saltar(m, puerta, -0.7);
+    expect(m.navegaciones.map((n) => n.target)).toEqual(["mapa"]);
+    expect(m.vr.yawOffset).toBeCloseTo(arrivalYawOffset(0, -0.7), 9);
+  });
+
+  it("los hotspots de la escena plana quedan sobre la imagen, en su sitio", () => {
+    const m = montar([]);
+    const i = interno(m.vr);
+    i.scene = { env: mapa };
+    const size = flatPlaneSize(mapa.flat!.aspect);
+    const centro = i.hotspotCenter(hotspot("c", "navigation", { flat: { x: 0.5, y: 0.5 } }));
+    // Centro de la imagen: justo delante, a la distancia de la pantalla
+    expect(centro[0]).toBeCloseTo(0, 6);
+    expect(centro[1]).toBeCloseTo(0, 6);
+    expect(-centro[2]).toBeCloseTo(FLAT_DISTANCE - 0.08, 6);
+    // Esquina superior izquierda de la imagen: a la izquierda y arriba
+    const esquina = i.hotspotCenter(hotspot("e", "navigation", { flat: { x: 0, y: 0 } }));
+    expect(esquina[0]).toBeCloseTo(-size.width / 2, 6);
+    expect(esquina[1]).toBeCloseTo(size.height / 2, 6);
+  });
+
+  it("la pantalla cabe en la vista: unos 45° de alto y como mucho unos 80° de ancho", () => {
+    const apaisada = flatPlaneSize(4);
+    expect(apaisada.width).toBeLessThanOrEqual(10);
+    expect(apaisada.width / apaisada.height).toBeCloseTo(4, 9);
+    const vertical = flatPlaneSize(0.5);
+    expect(vertical.height).toBeCloseTo(5, 9);
+    expect(vertical.width).toBeCloseTo(2.5, 9);
+    expect(flatPlaneSize(Number.NaN)).toEqual({ width: 5, height: 5 });
+    // flatPoint y la matriz de la pantalla dicen lo mismo
+    const s = flatPlaneSize(1.5);
+    const m = flatModelMatrix(s);
+    expect(transformPoint(m, [0.5, 0.5, 0])).toEqual(flatPoint(1, 0, s));
+  });
+
+  it("si la escena nueva no tiene imagen para VR, el salto se completa en negro con sus hotspots", async () => {
+    const puerta = hotspot("rara", "navigation", { target: "sin-imagen" });
+    const m = montar([puerta], {}, async (target) => {
+      if (target === "sin-imagen") throw new Error("Esta escena no soporta VR");
+      return mapa;
+    });
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await saltar(m, puerta, 0);
+    aviso.mockRestore();
+    expect(m.navegaciones.map((n) => n.target)).toEqual(["sin-imagen"]);
+    // El salto terminó (no se queda a medias): se admite el siguiente
+    await saltar(m, { ...puerta, target: "otra" }, 0);
+    expect(m.navegaciones.map((n) => n.target)).toEqual(["sin-imagen", "otra"]);
+  });
+
+  it("mientras se prepara la primera escena al entrar, los hotspots no se ven ni se apuntan", () => {
+    const m = montar([hotspot("h", "navigation", { target: "b" })]);
+    const i = interno(m.vr) as Interno & { entering: boolean };
+    expect(i.hotspotsHidden).toBe(false);
+    i.entering = true;
+    expect(i.hotspotsHidden).toBe(true);
   });
 });

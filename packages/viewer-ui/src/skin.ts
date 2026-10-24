@@ -433,7 +433,10 @@ export function mountViewer(options: SkinOptions): MountedSkin {
       // El permiso de movimiento de iOS se pide **aquí**, dentro del gesto del
       // usuario: si se espera a montar el modo cartón, Safari ya lo ha
       // consumido y rechaza la pregunta sin decir nada.
-      void viewer.requestMotionPermission().then(() => viewer.enterVr());
+      void viewer
+        .requestMotionPermission()
+        .then(() => viewer.enterVr())
+        .catch((error: unknown) => console.warn("[andarama] no se pudo entrar en VR", error));
     });
     viewer.on("vrChange", (e) => {
       vrBtn.setAttribute("aria-pressed", String(e.active));

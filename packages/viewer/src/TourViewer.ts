@@ -31,7 +31,7 @@ import { DeviceOrientationControlMethod } from "./engine/gyro.js";
 import { littlePlanetIntroParams, ProjectionPass, projectToScreen, type ProjectionFrameState } from "./engine/projections.js";
 import { Autopilot, normalizeAutorotate } from "./engine/autopilot.js";
 import { resolveStartView } from "./engine/startView.js";
-import { anglesToViewCoords, viewCoordsToAngles } from "./engine/flatCoords.js";
+import { anglesToFlat, anglesToViewCoords, viewCoordsToAngles } from "./engine/flatCoords.js";
 import { VRManager, type VrEnvironment, type VrHotspot, type VrPrefetch } from "./engine/vr.js";
 import type { VrCubeSource } from "./engine/xr/panorama.js";
 import { marzipanoToVr } from "./engine/xr/math.js";
@@ -1408,6 +1408,7 @@ export class TourViewer {
   private vrHotspots(): VrHotspot[] {
     const scene = this.currentScene();
     if (scene == null) return [];
+    const flat = scene.source.kind === "flat";
     return scene.hotspots
       .filter((h) => this.vrTypeAllowed(h.type))
       .filter((h) => evalConditions(h.conditions, this.vars, this.lang, this.currentVideoTime()))
@@ -1429,6 +1430,8 @@ export class TourViewer {
           type: h.type,
           target: h.type === "navigation" ? (h as NavigationHotspot).target : undefined,
           hotspot: h,
+          // En una escena plana el yaw/pitch es un sitio de la imagen (flatCoords.ts)
+          flat: flat ? anglesToFlat(anchor) : undefined,
         };
       });
   }
@@ -1455,6 +1458,16 @@ export class TourViewer {
     }
     if (src.kind === "cubemap" && preview != null) {
       return { element: preview, stereo: "mono", dynamic: false };
+    }
+    if (src.kind === "flat") {
+      // La imagen entera si es una sola; si va en teselas (gigapíxel), el
+      // nivel más grande que cabe en una textura; y si no, la vista previa.
+      let image: TexImageSource | null = null;
+      if (src.url != null) image = await loadImageAsync(resolveUrl(this.baseUrl, src.url)).catch(() => null);
+      else if (src.tiles != null) image = await assembleFlatFromTiles(resolveUrl(this.baseUrl, src.tiles.base), src, 4096).catch(() => null);
+      image ??= preview;
+      const aspect = src.width > 0 && src.height > 0 ? src.width / src.height : 1;
+      if (image != null) return { element: image, stereo: "mono", dynamic: false, flat: { aspect } };
     }
     throw new Error("Esta escena no soporta VR");
   }
@@ -1485,6 +1498,7 @@ export class TourViewer {
       const src = dest.source;
       if (src.kind === "multires") out.push({ cube: this.vrCubeSource(src) });
       else if (src.kind === "equirect") out.push({ url: resolveUrl(this.baseUrl, src.url) });
+      else if (src.kind === "flat" && src.url != null) out.push({ url: resolveUrl(this.baseUrl, src.url) });
     }
     return out;
   }
@@ -1601,6 +1615,51 @@ function loadImageAsync(url: string): Promise<HTMLImageElement> {
   });
 }
 
+/**
+ * Imagen plana troceada (gigapíxel) recompuesta al nivel más grande que no
+ * pasa de `maxSize` por lado. Las teselas son `{base}/{nivel}/{y}/{x}`, con
+ * el nivel 0 el más pequeño y cada uno el doble del anterior (sources.ts).
+ */
+async function assembleFlatFromTiles(
+  base: string,
+  src: { width: number; height: number; tiles?: { levels: number; tileSize: number; extension?: string } },
+  maxSize: number,
+): Promise<HTMLCanvasElement | null> {
+  const tiles = src.tiles;
+  if (tiles == null || src.width <= 0 || src.height <= 0) return null;
+  const sizes: number[] = [];
+  let w = src.width;
+  for (let i = 0; i < tiles.levels; i++) {
+    sizes.unshift(w);
+    w = Math.ceil(w / 2);
+  }
+  let level = 0;
+  for (let i = 0; i < sizes.length; i++) {
+    const h = Math.round((sizes[i]! * src.height) / src.width);
+    if (sizes[i]! <= maxSize && h <= maxSize) level = i;
+  }
+  const width = sizes[level]!;
+  const height = Math.round((width * src.height) / src.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (ctx == null) return null;
+  const root = base.replace(/\/$/, "");
+  const ext = tiles.extension ?? "webp";
+  const jobs: Promise<void>[] = [];
+  for (let y = 0; y * tiles.tileSize < height; y++) {
+    for (let x = 0; x * tiles.tileSize < width; x++) {
+      jobs.push(
+        loadImageAsync(`${root}/${level}/${y}/${x}.${ext}`)
+          .then((img) => ctx.drawImage(img, x * tiles.tileSize, y * tiles.tileSize))
+          .catch(() => {}),
+      );
+    }
+  }
+  await Promise.all(jobs);
+  return canvas;
+}
 
 async function assembleEquirectFromCube(
   base: string,

@@ -53,6 +53,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- **Realidad virtual: las escenas planas ya no cuelgan las gafas.** Saltar desde una panorámica a una escena plana (un plano, por ejemplo) dejaba en Meta Quest la panorámica anterior con el paso de vuelta fuera de la vista, y entrar en VR estando en ella abría la sesión sin un solo fotograma. Ahora la escena plana se ve como una pantalla grande delante, con sus puntos encima de la imagen; si una escena no tiene imagen para VR, se ve en negro con sus pasos en vez de bloquear el recorrido, y la sesión pinta desde el primer instante mientras se prepara la escena.
 - La barra de vídeo se creaba oculta pero la hoja de estilos le daba `display: flex`: quedaba una pastilla negra vacía sobre las miniaturas en todas las escenas de foto.
 - Al remontar el visor tras cada guardado, la carga en vuelo seguía hablando con un Marzipano ya destruido y salía un aviso rojo en el editor.
 - Las subidas directas se firman contra el origen que las pide, de modo que subir desde `app.andarama.com` ya no choca con CORS.

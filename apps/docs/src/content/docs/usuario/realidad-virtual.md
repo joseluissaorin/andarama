@@ -195,6 +195,15 @@ Las gafas siguen las mismas reglas que el visor plano:
   de la escena que explica el motivo y, si es una pregunta, se abre para
   responderla. Un escape room funciona igual con gafas que en la pantalla.
 
+## Escenas planas dentro de las gafas
+
+Una escena plana (un plano del edificio, una obra, un documento) no rodea a
+quien mira: dentro de las gafas aparece como una pantalla grande delante, a la
+misma distancia que los hotspots de las panorámicas, con sus puntos encima de
+la imagen en el mismo sitio que en el visor plano. Se entra en ella y se sale
+por sus pasos como en cualquier otra escena, y también se puede entrar en
+realidad virtual estando ya en ella.
+
 ## Al embeber un tour
 
 El código que genera el Studio ya incluye los permisos necesarios:

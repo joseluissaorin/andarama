@@ -13,6 +13,7 @@ import {
   type VrCubeSource,
 } from "./xr/panorama.js";
 import { XrInput, isTrackedPointer, type XrPointer } from "./xr/input.js";
+import { flatModelMatrix, flatPlaneSize, flatPoint, transformPoint } from "./xr/flat.js";
 import { GazeDwell, gazeHitRadius } from "./xr/gaze.js";
 import { SceneTransition } from "./xr/transition.js";
 import { cameraQuaternion, rotateAroundWorldY, screenAngle, viewMatrixFromQuat, yawPitchFromQuat, type Quat } from "./xr/orientation.js";
@@ -88,6 +89,8 @@ export interface VrHotspot {
   target?: string;
   /** Hotspot completo: lo necesita el panel inmersivo. */
   hotspot: Hotspot;
+  /** En las escenas planas, su sitio en la imagen (0–1 desde arriba a la izquierda). */
+  flat?: { x: number; y: number };
 }
 
 export interface VrEnvironment {
@@ -105,6 +108,11 @@ export interface VrEnvironment {
   cube?: VrCubeSource;
   /** Equirectangular a resolución completa que sustituye a `element` cuando llega. */
   fullUrl?: string;
+  /**
+   * Escena plana: `element` es la imagen y se pinta como una pantalla delante
+   * (xr/flat.ts), no como una esfera alrededor.
+   */
+  flat?: { aspect: number };
 }
 
 /** Lo que conviene tener descargado antes de saltar: las escenas vecinas. */
@@ -230,10 +238,12 @@ export class VRManager {
   /** Cambio de escena con fundido, al ritmo del bucle de la sesión. */
   private transition = new SceneTransition<PreparedScene>({
     navigate: (target) => this.callbacks.onNavigate(target, this.navHotspot),
-    load: async () => this.prepareScene(await this.callbacks.getEnvironment()),
+    load: async () => this.prepareScene(await this.environmentOrBlack()),
     apply: (scene) => this.applyScene(scene),
     onError: (error) => console.warn("[andarama] no se pudo cambiar de escena en VR", error),
   });
+  /** Primera escena aún preparándose al entrar: velo negro hasta tenerla. */
+  private entering = false;
   /** Opacidad del velo negro del fundido en el fotograma actual. */
   private fade = 0;
   /** Hotspot de navegación del salto en curso (para la vista de llegada). */
@@ -369,8 +379,23 @@ export class VRManager {
 
   async refreshEnvironment(): Promise<void> {
     if (this.renderer == null) return;
-    this.applyScene(await this.prepareScene(await this.callbacks.getEnvironment()));
+    this.applyScene(await this.prepareScene(await this.environmentOrBlack()));
     this.closePanel();
+  }
+
+  /**
+   * Entorno de la escena actual o, si no se puede preparar, uno vacío: se ve
+   * negro pero con sus hotspots en su sitio, y se puede seguir el recorrido.
+   * Antes un fallo aquí dejaba la panorámica anterior con los hotspots de la
+   * escena nueva o, al entrar en VR, la sesión abierta sin fotogramas.
+   */
+  private async environmentOrBlack(): Promise<VrEnvironment> {
+    try {
+      return await this.callbacks.getEnvironment();
+    } catch (error) {
+      console.warn("[andarama] esta escena no tiene imagen para VR", error);
+      return { element: null, stereo: "mono", dynamic: false };
+    }
   }
 
   /**
@@ -466,7 +491,8 @@ export class VRManager {
    * escenas vecinas.
    */
   private applyScene(scene: PreparedScene): void {
-    this.pendingArrivalYaw = this.callbacks.getViewYawPitch().yaw;
+    // Una escena plana se pone delante de la cabeza, sin mirar a la vista del visor
+    this.pendingArrivalYaw = scene.env.flat != null ? 0 : this.callbacks.getViewYawPitch().yaw;
     if (scene.renderer !== this.renderer || this.renderer == null) {
       this.disposeScene(scene);
       return;
@@ -566,8 +592,6 @@ export class VRManager {
     const layer = new (window as any).XRWebGLLayer(session, gl);
     session.updateRenderState({ baseLayer: layer, depthNear: 0.05, depthFar: 120 });
     this.refSpace = await session.requestReferenceSpace("local").catch(() => session.requestReferenceSpace("viewer"));
-    await this.refreshEnvironment();
-    this.onChange?.(true, "xr");
 
     session.addEventListener("selectstart", (e: any) => this.onSelectStart(e));
     session.addEventListener("select", (e: any) => this.onSelect(e));
@@ -579,7 +603,7 @@ export class VRManager {
       if (this.xrSession == null) return;
       session.requestAnimationFrame(onFrame);
       this.frameTime = time;
-      this.fade = this.transition.frame(time);
+      this.fade = this.entering ? 1 : this.transition.frame(time);
       const pose = frame.getViewerPose(this.refSpace);
       if (pose == null) return;
       this.headPosition = matPosition(pose.transform.matrix);
@@ -609,7 +633,17 @@ export class VRManager {
         eye++;
       }
     };
+    // El bucle arranca ya, en negro, y la escena se prepara mientras: una
+    // sesión que no entrega fotogramas se queda en los puntos de carga del
+    // visor y, si la preparación fallaba, ahí se quedaba para siempre.
+    this.entering = true;
     session.requestAnimationFrame(onFrame);
+    try {
+      await this.refreshEnvironment();
+    } finally {
+      this.entering = false;
+    }
+    if (this.xrSession === session) this.onChange?.(true, "xr");
   }
 
   private onSelectStart(event: any): void {
@@ -718,13 +752,15 @@ export class VRManager {
     // silencio, así que el modo cartón se quedaba congelado.
     this.orientationGranted = await DeviceOrientationControlMethod.requestPermission().catch(() => false);
     const gl = this.setupGl(false);
-    await this.refreshEnvironment();
+    // La pantalla completa también necesita el gesto: se pide antes de
+    // preparar la escena, que puede tardar.
     try {
       await this.container.requestFullscreen?.();
       await (screen.orientation as any)?.lock?.("landscape").catch(() => {});
     } catch {
       // pantalla completa no disponible
     }
+    await this.refreshEnvironment();
     this.exitButton = document.createElement("button");
     this.exitButton.textContent = this.callbacks.t("vr_exit");
     this.exitButton.setAttribute("aria-label", this.callbacks.t("vr_exit"));
@@ -876,7 +912,7 @@ export class VRManager {
   private pickHotspot(ray: Ray, stickyId: string | null = null): PointerTarget {
     // Durante el fundido de un salto los hotspots ya son los de la escena
     // nueva y la panorámica aún la vieja: no se apuntan ni se dibujan.
-    if (this.transition.hideHotspots) return null;
+    if (this.hotspotsHidden) return null;
     let best: PointerTarget = null;
     for (const hs of this.callbacks.getHotspots()) {
       const center = this.hotspotCenter(hs);
@@ -921,7 +957,18 @@ export class VRManager {
     return null;
   }
 
+  /** Durante un fundido o mientras se prepara la primera escena no se ven ni se apuntan. */
+  private get hotspotsHidden(): boolean {
+    return this.entering || this.transition.hideHotspots;
+  }
+
   private hotspotCenter(hs: VrHotspot): Vec3 {
+    // Escena plana: sobre la imagen, un poco por delante de la pantalla
+    const flat = this.scene?.env.flat;
+    if (flat != null && hs.flat != null) {
+      const sceneModel = matTranslateYawScale(this.headPosition, this.sceneYawOffset, 1);
+      return transformPoint(sceneModel, flatPoint(hs.flat.x, hs.flat.y, flatPlaneSize(flat.aspect), 0.08));
+    }
     // Los hotspots giran con la panorámica: mismo desfase que la esfera.
     const dir = dirFromYawPitch(panoToWorldYaw(hs.yaw, this.sceneYawOffset), hs.pitch);
     return vecAdd(this.headPosition, vecScale(dir, HOTSPOT_RADIUS));
@@ -1358,7 +1405,13 @@ export class VRManager {
       uvScale = [0.5, 1];
       uvOffset = eyeIndex === 0 ? [0, 0] : [0.5, 0];
     }
-    if (scene != null) {
+    if (scene?.env.flat != null) {
+      if (scene.tex != null) {
+        const sceneModel = matTranslateYawScale(this.headPosition, this.sceneYawOffset, 1);
+        const model = matMultiply(sceneModel, flatModelMatrix(flatPlaneSize(scene.env.flat.aspect)));
+        r.draw(r.quad, model, { texture: scene.tex, depthTest: false });
+      }
+    } else if (scene != null) {
       const sceneModel = matTranslateYawScale(this.headPosition, this.sceneYawOffset, 1);
       // La vista previa queda debajo hasta que el cubo cubre todas las caras
       if (scene.tex != null && scene.cube?.covers !== true) {
@@ -1372,7 +1425,7 @@ export class VRManager {
     for (const target of this.hover.values()) {
       if (target?.kind === "hotspot") hovered.add(target.hotspot.id);
     }
-    const hotspots = this.transition.hideHotspots ? [] : this.callbacks.getHotspots();
+    const hotspots = this.hotspotsHidden ? [] : this.callbacks.getHotspots();
     for (const hs of hotspots) {
       const center = this.hotspotCenter(hs);
       const active = hovered.has(hs.id);
