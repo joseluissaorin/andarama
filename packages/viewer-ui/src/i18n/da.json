@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Rul ned",
   "compare_hint": "Peg og hold nede for at flytte skillelinjen",
   "vr_needs_https": "VR-tilstand kræver en sikker forbindelse (HTTPS).",
+  "vr_open_new_tab": "Virtual reality er ikke tilladt på denne side: rundvisningen åbner i en ny fane.",
   "vr_hint_hands": "Peg med hånden eller controlleren, og knib for at aktivere",
   "hotspot_navigation": "Navigation",
   "hotspot_text": "Tekst",

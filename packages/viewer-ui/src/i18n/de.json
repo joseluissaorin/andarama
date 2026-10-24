@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Nach unten scrollen",
   "compare_hint": "Zeigen und halten, um die Trennlinie zu bewegen",
   "vr_needs_https": "Der VR-Modus benötigt eine sichere Verbindung (HTTPS).",
+  "vr_open_new_tab": "Virtual Reality ist auf dieser Seite nicht erlaubt: Die Tour öffnet sich in einem neuen Tab.",
   "vr_hint_hands": "Zeige mit Hand oder Controller und kneife, um zu aktivieren",
   "hotspot_navigation": "Navigation",
   "hotspot_text": "Text",

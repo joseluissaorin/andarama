@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Pomakni dolje",
   "compare_hint": "Usmjeri i zadrži za pomicanje razdjelnika",
   "vr_needs_https": "VR način rada zahtijeva sigurnu vezu (HTTPS).",
+  "vr_open_new_tab": "Virtualna stvarnost nije dopuštena na ovoj stranici: virtualna tura otvara se u novoj kartici.",
   "vr_hint_hands": "Usmjeri rukom ili kontrolerom i stisni za aktiviranje",
   "hotspot_navigation": "Navigacija",
   "hotspot_text": "Tekst",

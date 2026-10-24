@@ -15,7 +15,7 @@ title: Seguridad y RGPD
 
 ## RGPD
 
-- **Analítica sin cookies**: identificador de sesión efímero (se descarta al cerrar la pestaña), IP nunca almacenada (hash con sal diaria solo para rate limiting anti-abuso), datos agregados.
+- **Analítica sin cookies**: identificador de sesión efímero (se descarta al cerrar la pestaña), IP nunca almacenada (hash con sal diaria solo para rate limiting anti-abuso), datos agregados. Solo los eventos del modo de realidad virtual (`vr`, `vr_error`, `vr_end`) guardan además el navegador (user agent), la GPU y cómo fue la sesión, para poder diagnosticar fallos en gafas que no tenemos delante.
 - Integraciones GA4/Matomo **desactivadas por defecto** y bajo responsabilidad del autor del tour.
 - **Derecho de supresión**: eliminar un usuario borra sus datos personales; los envíos de formularios pueden purgarse desde el panel del proyecto. En la instancia alojada, cuando alguien borra su cuenta en Clerk, el webhook `user.deleted` borra las organizaciones en las que era el único miembro (proyectos, publicaciones, dominios, medios del almacenamiento, formularios y resultados), le retira de las compartidas (responde de ellas otro administrador) y deja sus comentarios sin autor. Queda en la auditoría como `user.deleted`. La configuración está en [Despliegue en Cloudflare](/docs/despliegue/cloudflare/#webhook-de-clerk).
 - **Portabilidad**: el administrador de una organización descarga todos sus datos en un ZIP (véase la [guía de administración](/docs/admin/guia/#exportación-completa-de-una-organización)).

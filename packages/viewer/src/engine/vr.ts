@@ -115,6 +115,24 @@ export interface VrEnvironment {
   flat?: { aspect: number };
 }
 
+/** Cómo fue una sesión inmersiva: lo que se manda a la analítica al salir. */
+export interface VrSessionSummary {
+  mode: "xr" | "cardboard";
+  seconds: number;
+  frames: number;
+  /** Mayor hueco entre dos fotogramas (ms): un parón visible si pasa de ~100. */
+  maxGapMs: number;
+  scenes: number;
+  tilesTotal: number;
+  tilesFailed: number;
+  /** Lo más que tardó una escena en verse entera (ms). */
+  slowestSceneMs: number;
+  hands: boolean;
+  controllers: boolean;
+  gpu: string | null;
+  maxTexture: number | null;
+}
+
 /** Lo que conviene tener descargado antes de saltar: las escenas vecinas. */
 export type VrPrefetch = { cube: VrCubeSource } | { url: string };
 
@@ -134,6 +152,8 @@ const WAIT_CACHED_MS = 1500;
 const WAIT_BASE_MS = 700;
 /** Sin vista previa no hay nada que enseñar: se espera más. */
 const WAIT_NOTHING_MS = 8000;
+/** Un `select` de la misma mano tan poco después de la pinza es el mismo gesto. */
+const PINCH_SELECT_WINDOW_MS = 2000;
 
 function within<T>(promise: Promise<T>, ms: number): Promise<T | void> {
   return Promise.race([promise, new Promise<void>((r) => setTimeout(r, ms))]);
@@ -177,6 +197,14 @@ export interface VrCallbacks {
   /** Abre un PDF (pdf.js, carga perezosa) para enseñar sus páginas en el panel. */
   loadPdf?(url: string): Promise<VrPdfDocument>;
   onExit(): void;
+  /**
+   * Algo ha fallado dentro del modo VR (etapa y detalle). El visor lo manda
+   * a la analítica como `vr_error`: sin gafas a mano, es la única forma de
+   * saber qué pasa en las de quien lo usa.
+   */
+  onDiagnostic?(stage: string, detail: string): void;
+  /** Resumen de la sesión al salir (fotogramas, escenas, teselas, GPU). */
+  onSessionSummary?(summary: VrSessionSummary): void;
   /** Vista del visor plano, ya en el convenio VR (pitch positivo hacia arriba). */
   getViewYawPitch(): { yaw: number; pitch: number };
   text(value: unknown): string;
@@ -240,8 +268,21 @@ export class VRManager {
     navigate: (target) => this.callbacks.onNavigate(target, this.navHotspot),
     load: async () => this.prepareScene(await this.environmentOrBlack()),
     apply: (scene) => this.applyScene(scene),
-    onError: (error) => console.warn("[andarama] no se pudo cambiar de escena en VR", error),
+    onError: (error) => {
+      console.warn("[andarama] no se pudo cambiar de escena en VR", error);
+      this.diagnose("transition", error);
+    },
   });
+  /** Contadores de la sesión en curso (VrSessionSummary). */
+  private stats = newSessionStats();
+  /** Inicio de cada gesto `selectstart` por fuente (mano o mando). */
+  private selectStartedAt = new Map<string, number>();
+  /** Cuándo accionó la pinza detectada por geometría, por mano. */
+  private pinchActivatedAt = new Map<string, number>();
+  /** El sistema emite `selectstart`/`select` con las manos. */
+  private systemHandSelect = false;
+  /** Último salto pedido (performance.now). */
+  private lastNavigationAt = -Infinity;
   /** Primera escena aún preparándose al entrar: velo negro hasta tenerla. */
   private entering = false;
   /** Opacidad del velo negro del fundido en el fotograma actual. */
@@ -319,7 +360,16 @@ export class VRManager {
   constructor(
     private container: HTMLElement,
     private callbacks: VrCallbacks,
-  ) {}
+  ) {
+    // Quitarse las gafas y cerrar la pestaña no siempre pasa por «end»: el
+    // resumen se manda también al ocultarse la página.
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("pagehide", () => {
+        this.reportSummary();
+        this.stats = newSessionStats();
+      });
+    }
+  }
 
   static async xrSupported(): Promise<boolean> {
     const xr = (navigator as any).xr;
@@ -368,13 +418,27 @@ export class VRManager {
     this.canvas = document.createElement("canvas");
     this.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:40;background:#000;";
     this.container.appendChild(this.canvas);
-    const gl = this.canvas.getContext("webgl", { xrCompatible, antialias: true } as WebGLContextAttributes) as WebGLRenderingContext;
+    const gl = this.canvas.getContext("webgl", { xrCompatible, antialias: true } as WebGLContextAttributes) as WebGLRenderingContext | null;
+    if (gl == null) throw new Error("WebGL no disponible");
+    // Un contexto perdido (memoria de vídeo agotada en el visor) deja la
+    // pantalla en negro sin más: que al menos quede constancia.
+    this.canvas.addEventListener("webglcontextlost", () => this.diagnose("context-lost", "webglcontextlost"));
     this.gl = gl;
     this.renderer = new XrRenderer(gl);
     this.scene = null;
     this.panelCanvas = document.createElement("canvas");
     this.panelTex = this.renderer.createTexture();
     return gl;
+  }
+
+  /** Avisa de un fallo dentro del modo VR (sin romper nada si el aviso falla). */
+  private diagnose(stage: string, error: unknown): void {
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    try {
+      this.callbacks.onDiagnostic?.(stage, detail.slice(0, 600));
+    } catch {
+      // el diagnóstico nunca debe romper la sesión
+    }
   }
 
   async refreshEnvironment(): Promise<void> {
@@ -394,6 +458,7 @@ export class VRManager {
       return await this.callbacks.getEnvironment();
     } catch (error) {
       console.warn("[andarama] esta escena no tiene imagen para VR", error);
+      this.diagnose("environment", error);
       return { element: null, stereo: "mono", dynamic: false };
     }
   }
@@ -428,6 +493,17 @@ export class VRManager {
         });
         cached = scene.cube.allCached();
         scene.cube.start();
+        const cube = scene.cube;
+        void cube.complete.then(() => {
+          if (!scene.disposed) {
+            this.stats.tilesTotal += cube.stats.tilesTotal;
+            this.stats.tilesFailed += cube.stats.failed;
+            this.stats.slowestSceneMs = Math.max(this.stats.slowestSceneMs, Math.round(cube.stats.completeMs ?? 0));
+          }
+          if (cube.stats.failed > 0 && !scene.disposed) {
+            this.diagnose("tiles", `${cube.stats.failed}/${cube.stats.tilesTotal} teselas; ${cube.stats.firstError ?? ""}`);
+          }
+        });
       } else if (env.fullUrl != null && !env.dynamic) {
         cached = this.store.has(env.fullUrl);
         full = this.loadFullEquirect(scene, env.fullUrl);
@@ -475,12 +551,14 @@ export class VRManager {
         r.deleteTexture(tex);
         // Meta Quest: si la grande no entra, se queda la vista previa
         console.warn("[andarama] la panorámica no cabe en la GPU; se queda la vista previa");
+        this.diagnose("equirect-upload", r.lastError ?? "upload");
         return;
       }
       r.deleteTexture(scene.tex);
       scene.tex = tex;
     } catch (error) {
       console.warn("[andarama] no cargó la panorámica para VR; se queda la vista previa", error);
+      this.diagnose("equirect", error);
     }
   }
 
@@ -499,6 +577,7 @@ export class VRManager {
     }
     const old = this.scene;
     this.scene = scene;
+    this.stats.scenes++;
     if (old != null && old !== scene) this.disposeScene(old);
     for (const tex of this.iconTex.values()) this.renderer.deleteTexture(tex);
     this.iconTex.clear();
@@ -567,6 +646,9 @@ export class VRManager {
     if (this.pendingArrivalYaw == null) return;
     this.sceneYawOffset = arrivalYawOffset(this.pendingArrivalYaw, headYaw);
     this.pendingArrivalYaw = null;
+    // Lo que quede delante al llegar no se acciona por mirarlo: hay que
+    // apartar la vista y volver (si no, el recorrido avanza solo).
+    this.dwell.disarm();
   }
 
   /** Desfase actual de la panorámica (radianes); útil en pruebas. */
@@ -603,6 +685,7 @@ export class VRManager {
       if (this.xrSession == null) return;
       session.requestAnimationFrame(onFrame);
       this.frameTime = time;
+      this.countFrame(time);
       this.fade = this.entering ? 1 : this.transition.frame(time);
       const pose = frame.getViewerPose(this.refSpace);
       if (pose == null) return;
@@ -615,6 +698,8 @@ export class VRManager {
       const all = this.input.read(frame, this.refSpace, session);
       const pointers = all.filter((p) => isTrackedPointer(p));
       if (pointers.some((p) => p.physical)) this.trackedPointerSeen = true;
+      if (pointers.some((p) => p.isHand)) this.stats.hands = true;
+      if (pointers.some((p) => p.physical && !p.isHand)) this.stats.controllers = true;
       this.updateInteraction(pointers);
       this.updateXrGaze(time);
       this.refreshPanelTexture();
@@ -647,6 +732,11 @@ export class VRManager {
   }
 
   private onSelectStart(event: any): void {
+    const source = event.inputSource;
+    this.selectStartedAt.set(this.keyForSource(source), performance.now());
+    // El sistema emite `select` con las manos (Meta Quest): la pinza por
+    // geometría ya no hace falta y, si siguiera, cada pinza contaría dos veces.
+    if (source?.hand != null) this.systemHandSelect = true;
     // Empezar a arrastrar el divisor del comparador
     const target = this.targetForSource(event.inputSource);
     if (target?.kind === "panel" && target.zone.id === "compare") {
@@ -659,6 +749,17 @@ export class VRManager {
     const source = event.inputSource;
     // Un `select` real desde un rayo propio demuestra que hay mando o mano.
     if (isTrackedPointer(source)) this.trackedPointerSeen = true;
+    const key = this.keyForSource(source);
+    // Un gesto empezado antes del último salto pertenece a la escena anterior:
+    // al soltar la pinza o el gatillo ya en la nueva, no debe accionar lo que
+    // haya ahí (el salto doble de Meta Quest).
+    const startedAt = this.selectStartedAt.get(key);
+    this.selectStartedAt.delete(key);
+    if (startedAt != null && startedAt < this.lastNavigationAt) return;
+    // La misma pinza ya accionó por geometría al cerrarse
+    const pinchAt = this.pinchActivatedAt.get(key);
+    this.pinchActivatedAt.delete(key);
+    if (source?.hand != null && pinchAt != null && performance.now() - pinchAt < PINCH_SELECT_WINDOW_MS) return;
     const target = this.targetForSource(source);
     // Tocar la pantalla o el botón del visor acciona lo mirado al instante; el
     // anillo se vacía para que la permanencia no lo repita a continuación.
@@ -839,6 +940,7 @@ export class VRManager {
       }
       const now = performance.now();
       this.frameTime = now;
+      this.countFrame(now);
       this.fade = this.transition.frame(now);
       // En cartón el rumbo del móvil al entrar ya se descuenta (headingOffset);
       // tras cada salto se gira además la panorámica para mirar la llegada.
@@ -894,7 +996,8 @@ export class VRManager {
         this.panelDirty = true;
       }
       // Respaldo de activación por pinza para visores que no emiten `select`
-      if (pointer.pinchStarted && pointer.isHand) {
+      if (pointer.pinchStarted && pointer.isHand && !this.systemHandSelect) {
+        this.pinchActivatedAt.set(pointer.key, performance.now());
         this.activate(target);
       }
     }
@@ -1671,6 +1774,7 @@ export class VRManager {
     this.closePanel();
     this.dwell.reset();
     this.clearNotice();
+    this.lastNavigationAt = performance.now();
     this.navHotspot = hotspot;
     void this.transition.request(target);
   }
@@ -1744,7 +1848,54 @@ export class VRManager {
     this.teardown();
   }
 
+  private countFrame(now: number): void {
+    const st = this.stats;
+    if (st.frames === 0) st.startedAt = now;
+    else st.maxGapMs = Math.max(st.maxGapMs, now - st.lastAt);
+    st.lastAt = now;
+    st.frames++;
+  }
+
+  /** Resumen de la sesión que termina, para la analítica. */
+  private reportSummary(): void {
+    const mode = this.mode;
+    if (mode == null || this.stats.frames === 0) return;
+    const st = this.stats;
+    let gpu: string | null = null;
+    let maxTexture: number | null = null;
+    try {
+      const gl = this.gl;
+      if (gl != null) {
+        const info = gl.getExtension("WEBGL_debug_renderer_info");
+        gpu = String(gl.getParameter(info != null ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)).slice(0, 120);
+        maxTexture = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || null;
+      }
+    } catch {
+      // sin datos de la GPU
+    }
+    try {
+      this.callbacks.onSessionSummary?.({
+        mode,
+        seconds: st.frames > 0 ? Math.round((st.lastAt - st.startedAt) / 1000) : 0,
+        frames: st.frames,
+        maxGapMs: Math.round(st.maxGapMs),
+        scenes: st.scenes,
+        tilesTotal: st.tilesTotal,
+        tilesFailed: st.tilesFailed,
+        slowestSceneMs: st.slowestSceneMs,
+        hands: st.hands,
+        controllers: st.controllers,
+        gpu,
+        maxTexture,
+      });
+    } catch {
+      // el resumen nunca debe romper la salida
+    }
+  }
+
   private teardown(): void {
+    this.reportSummary();
+    this.stats = newSessionStats();
     this.xrSession = null;
     this.refSpace = null;
     cancelAnimationFrame(this.raf);
@@ -1769,6 +1920,10 @@ export class VRManager {
     this.prefetchAbort = null;
     this.xrGazeTarget = null;
     this.trackedPointerSeen = false;
+    this.selectStartedAt.clear();
+    this.pinchActivatedAt.clear();
+    this.systemHandSelect = false;
+    this.lastNavigationAt = -Infinity;
     this.xrForward = null;
     this.images.clear();
     this.iconTex.clear();
@@ -1809,6 +1964,21 @@ export class VRManager {
 }
 
 // --- utilidades locales ---
+
+function newSessionStats(): {
+  startedAt: number;
+  lastAt: number;
+  frames: number;
+  maxGapMs: number;
+  scenes: number;
+  tilesTotal: number;
+  tilesFailed: number;
+  slowestSceneMs: number;
+  hands: boolean;
+  controllers: boolean;
+} {
+  return { startedAt: 0, lastAt: 0, frames: 0, maxGapMs: 0, scenes: 0, tilesTotal: 0, tilesFailed: 0, slowestSceneMs: 0, hands: false, controllers: false };
+}
 
 function crossVec(a: Vec3, b: Vec3): Vec3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

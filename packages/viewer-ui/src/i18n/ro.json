@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Derulează în jos",
   "compare_hint": "Îndreaptă și ține apăsat pentru a muta separatorul",
   "vr_needs_https": "Modul VR are nevoie de o conexiune securizată (HTTPS).",
+  "vr_open_new_tab": "Realitatea virtuală nu este permisă în această pagină: turul se deschide într-o filă nouă.",
   "vr_hint_hands": "Îndreaptă cu mâna sau cu controllerul și ciupește pentru a activa",
   "hotspot_navigation": "Navigare",
   "hotspot_text": "Text",

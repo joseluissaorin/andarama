@@ -99,7 +99,7 @@ export interface QueueAdapter {
 
 export interface AnalyticsEvent {
   tourSlug: string;
-  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "heartbeat";
+  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "vr_error" | "vr_end" | "heartbeat";
   sceneId?: string;
   hotspotId?: string;
   lang?: string;
@@ -110,6 +110,8 @@ export interface AnalyticsEvent {
   durationMs?: number;
   yawBucket?: number;
   pitchBucket?: number;
+  /** Detalle en JSON (diagnóstico de `vr_error`: etapa, mensaje, navegador). */
+  meta?: string;
 }
 
 export interface AnalyticsSummary {

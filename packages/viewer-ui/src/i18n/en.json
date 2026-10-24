@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Scroll down",
   "compare_hint": "Point and hold to move the divider",
   "vr_needs_https": "VR mode needs a secure connection (HTTPS).",
+  "vr_open_new_tab": "Virtual reality isn't allowed inside this page, so the tour opens in a new tab.",
   "vr_hint_hands": "Point with your hand or controller and pinch to activate",
   "hotspot_navigation": "Navigation",
   "hotspot_text": "Text",

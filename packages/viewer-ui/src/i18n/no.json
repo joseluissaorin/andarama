@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Rull ned",
   "compare_hint": "Pek og hold for å flytte delelinjen",
   "vr_needs_https": "VR-modus krever en sikker tilkobling (HTTPS).",
+  "vr_open_new_tab": "Virtuell virkelighet er ikke tillatt på denne siden: omvisningen åpnes i en ny fane.",
   "vr_hint_hands": "Pek med hånden eller kontrolleren, og klyp for å aktivere",
   "hotspot_navigation": "Navigasjon",
   "hotspot_text": "Tekst",

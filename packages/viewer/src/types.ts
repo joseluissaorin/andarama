@@ -33,7 +33,7 @@ export interface TourViewerOptions {
 }
 
 export interface ViewerAnalyticsEvent {
-  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "heartbeat";
+  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "vr_error" | "vr_end" | "heartbeat";
   sceneId?: string;
   hotspotId?: string;
   durationMs?: number;

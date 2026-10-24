@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Aşağı kaydır",
   "compare_hint": "Ayırıcıyı taşımak için işaret et ve basılı tut",
   "vr_needs_https": "VR modu güvenli bir bağlantı (HTTPS) gerektirir.",
+  "vr_open_new_tab": "Bu sayfada sanal gerçekliğe izin verilmiyor: tur yeni bir sekmede açılıyor.",
   "vr_hint_hands": "Elinle veya kumandayla işaret et ve etkinleştirmek için kıskaç hareketi yap",
   "hotspot_navigation": "Gezinme",
   "hotspot_text": "Metin",

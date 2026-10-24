@@ -43,7 +43,7 @@ export class AnalyticsClient {
 
   private device(): string {
     const ua = navigator.userAgent;
-    if (/Quest|OculusBrowser|Pico/i.test(ua)) return "vr";
+    if (/Quest|OculusBrowser|Pico|Wolvic|Mobile VR/i.test(ua)) return "vr";
     if (/iPad|Tablet/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua))) return "tablet";
     if (/Mobi|Android|iPhone/i.test(ua)) return "mobile";
     return "desktop";
@@ -64,6 +64,7 @@ export class AnalyticsClient {
       yb: event.yaw != null ? yawBucket(event.yaw) : undefined,
       pb: event.pitch != null ? pitchBucket(event.pitch) : undefined,
       r: document.referrer !== "" ? safeHost(document.referrer) : undefined,
+      m: event.meta != null ? JSON.stringify(event.meta).slice(0, 1000) : undefined,
     });
     if (this.queue.length >= 20) this.flush();
   }

@@ -195,6 +195,15 @@ Las gafas siguen las mismas reglas que el visor plano:
   de la escena que explica el motivo y, si es una pregunta, se abre para
   responderla. Un escape room funciona igual con gafas que en la pantalla.
 
+## Mirar sin querer no avanza el recorrido
+
+Sin mandos, lo que se mira durante un segundo y medio se acciona. Al llegar a
+una escena, la vista suele quedar mirando al paso siguiente, y antes eso
+bastaba para que el recorrido avanzase solo, escena tras escena. Ahora lo que
+queda delante al llegar no cuenta: hay que apartar la vista y volver a
+mirarlo. Con las manos, una pinza acciona una sola vez, y soltarla ya en la
+escena nueva no acciona lo que haya allí.
+
 ## Escenas planas dentro de las gafas
 
 Una escena plana (un plano del edificio, una obra, un documento) no rodea a
@@ -218,8 +227,10 @@ El código que genera el Studio ya incluye los permisos necesarios:
 ></iframe>
 ```
 
-Sin `xr-spatial-tracking` el botón de VR aparece pero la sesión no arranca: el
-documento incrustado no tiene permiso para pedirla.
+Sin `xr-spatial-tracking` el documento incrustado no tiene permiso para pedir
+la sesión inmersiva. Pasa en Moodle y en muchas webs que insertan el recorrido
+a su manera. En ese caso el botón de VR avisa y abre el recorrido, en la misma
+escena, en una pestaña nueva, donde sí se entra en las gafas.
 
 ## Rendimiento
 

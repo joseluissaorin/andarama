@@ -19,6 +19,10 @@
  *   dispara nada; solo se conserva lo acumulado.
  * - Lo que se acaba de accionar no se repite mientras la mirada siga ahí
  *   (sin esto, un enlace o un «siguiente» se disparaba una vez por periodo).
+ * - Al llegar a una escena (`disarm`), lo que haya justo delante no cuenta
+ *   hasta que la mirada se aparte de ello. La vista de llegada suele mirar
+ *   al paso siguiente, y antes el recorrido avanzaba solo, escena tras
+ *   escena, cada segundo y medio.
  */
 export class GazeDwell {
   private target: string | null = null;
@@ -27,6 +31,8 @@ export class GazeDwell {
   private lastSeen = 0;
   /** Objetivo ya accionado: no se rearma hasta que la mirada se va de él. */
   private fired: string | null = null;
+  /** El próximo objetivo que se mire queda desarmado (llegada a una escena). */
+  private disarmNext = false;
   /** Avance del anillo, de 0 a 1. */
   progress = 0;
 
@@ -45,6 +51,13 @@ export class GazeDwell {
    * permanencia sobre `target`.
    */
   update(target: string | null, now: number): boolean {
+    if (this.disarmNext) {
+      this.disarmNext = false;
+      this.fired = target;
+      this.target = null;
+      this.progress = 0;
+      return false;
+    }
     if (target !== this.fired) this.fired = null;
     const effective = target != null && target === this.fired ? null : target;
     if (effective != null && effective === this.target) {
@@ -72,6 +85,14 @@ export class GazeDwell {
     this.fired = key;
     this.target = null;
     this.progress = 0;
+  }
+
+  /**
+   * Escena nueva: lo que esté bajo la mirada en el próximo fotograma no se
+   * acciona hasta que la mirada salga de ello y vuelva.
+   */
+  disarm(): void {
+    this.disarmNext = true;
   }
 
   reset(): void {

@@ -527,3 +527,92 @@ describe("Meta Quest: escenas planas y escenas sin imagen para VR (24-10-2026)",
     expect(i.hotspotsHidden).toBe(true);
   });
 });
+
+describe("Avance solo y saltos dobles (24-10-2026)", () => {
+  it("al llegar a una escena, el paso que queda delante no se acciona por mirarlo", () => {
+    const dwell = new GazeDwell(1500);
+    dwell.disarm();
+    // Llega mirando al paso siguiente y se queda mirándolo
+    for (let t = 0; t <= 4000; t += 16) expect(dwell.update("siguiente", t)).toBe(false);
+    // Aparta la vista y vuelve: ahora sí cuenta
+    dwell.update(null, 4100);
+    dwell.update(null, 4500);
+    let disparado = false;
+    for (let t = 4600; t <= 6400 && !disparado; t += 16) disparado = dwell.update("siguiente", t);
+    expect(disparado).toBe(true);
+  });
+
+  it("tras un salto en VR, la mirada no encadena otro salto sola", async () => {
+    const ida = hotspot("ida", "navigation", { target: "b" });
+    const m = montar([ida]);
+    await saltar(m, ida, 0);
+    const i = interno(m.vr) as Interno & { updateXrGaze(now: number): void; xrForward: Vec3 | null; mode: string | null };
+    // Gafas sin mandos (selección por mirada), cabeza de frente, justo al
+    // paso (yaw 0) de la escena nueva
+    i.mode = "xr";
+    i.xrForward = [0, 0, -1];
+    for (let t = 1000; t < 6000; t += 16) i.updateXrGaze(t);
+    expect(m.navegaciones).toHaveLength(1);
+  });
+
+  type ConInteraccion = Interno & {
+    onSelectStart(e: unknown): void;
+    onSelect(e: unknown): void;
+    updateInteraction(p: unknown[]): void;
+  };
+  const mano = { handedness: "right", targetRayMode: "tracked-pointer", hand: {}, gamepad: null };
+  const punteroMano = (pinchStarted: boolean): unknown => ({
+    key: "right:hand",
+    handedness: "right",
+    ray: { origin: [0, 0, 0], direction: [0, 0, -1] },
+    grip: null,
+    joints: null,
+    indexTip: null,
+    pinching: pinchStarted,
+    pinchStarted,
+    isHand: true,
+    targetRayMode: "tracked-pointer",
+    physical: true,
+  });
+
+  it("una pinza cuenta una vez aunque el sistema emita también `select`", () => {
+    const enlace = hotspot("web", "link");
+    const m = montar([enlace]);
+    const acciones: string[] = [];
+    (m.vr as unknown as { callbacks: VrCallbacks }).callbacks.onDirectAction = (hs) => acciones.push(hs.id);
+    const i = interno(m.vr) as ConInteraccion;
+    i.updateInteraction([punteroMano(true)]);
+    i.onSelect({ inputSource: mano });
+    expect(acciones).toEqual(["web"]);
+  });
+
+  it("soltar en la escena nueva la pinza del salto no acciona lo que haya allí", async () => {
+    const ida = hotspot("ida", "navigation", { target: "b" });
+    const m = montar([ida]);
+    const i = interno(m.vr) as ConInteraccion;
+    // Con eventos del sistema: la pinza geométrica se apaga y manda `select`
+    i.onSelectStart({ inputSource: mano });
+    i.updateInteraction([punteroMano(true)]);
+    i.onSelect({ inputSource: mano });
+    expect(m.navegaciones).toHaveLength(1);
+    // Termina ese salto
+    await vaciarMicrotareas();
+    i.transition.frame(0);
+    i.transition.frame(FADE_OUT_MS + 1);
+    i.transition.frame(FADE_OUT_MS + FADE_IN_MS + 10);
+    // Nueva pinza: empieza aquí, el salto (por mirada, por ejemplo) llega
+    // antes de soltarla, y al soltar ya en la escena nueva no pasa nada
+    i.onSelectStart({ inputSource: mano });
+    await new Promise((r) => setTimeout(r, 2));
+    await saltar(m, ida, 0);
+    expect(m.navegaciones).toHaveLength(2);
+    i.updateInteraction([punteroMano(false)]);
+    i.onSelect({ inputSource: mano });
+    expect(m.navegaciones).toHaveLength(2);
+    // Una pinza nueva, ya en esta escena, sí acciona
+    await new Promise((r) => setTimeout(r, 2));
+    i.onSelectStart({ inputSource: mano });
+    i.onSelect({ inputSource: mano });
+    expect(m.navegaciones).toHaveLength(3);
+  });
+});

@@ -25,6 +25,7 @@ export function createSqlAnalytics(db: unknown): AnalyticsAdapter {
         durationMs: event.durationMs ?? null,
         yawBucket: event.yawBucket ?? null,
         pitchBucket: event.pitchBucket ?? null,
+        metaJson: event.meta ?? null,
       });
     },
 

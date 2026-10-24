@@ -222,6 +222,11 @@ export class TourViewer {
       },
       getPrefetch: () => this.vrPrefetch(),
       loadPdf: this.options.loadPdf,
+      onDiagnostic: (stage, detail) => this.reportVrError(stage, detail),
+      onSessionSummary: (summary) => {
+        this.analytics.track({ event: "vr_end", sceneId: this.currentId ?? undefined, meta: { ...summary, ...vrClientInfo() } });
+        this.analytics.flush();
+      },
       onExit: () => {
         // Al salir de VR se abre el contenido que quedó pendiente: el hotspot
         // en su panel de siempre (sin ventanas emergentes, que el navegador
@@ -248,7 +253,7 @@ export class TourViewer {
     this.vr.dwellMs = Math.max(800, Math.round((this.tour.vr?.dwellSeconds ?? 1.5) * 1000));
     this.vr.onChange = (active, mode) => {
       this.emit("vrChange", { active, mode });
-      if (active) this.analytics.track({ event: "vr", sceneId: this.currentId ?? undefined });
+      if (active) this.analytics.track({ event: "vr", sceneId: this.currentId ?? undefined, meta: { mode, ...vrClientInfo() } });
     };
 
     const slug = (this.tour as { meta: { title: unknown } }).meta != null ? this.slugForAnalytics() : "tour";
@@ -1365,7 +1370,21 @@ export class TourViewer {
   // -----------------------------------------------------------------------
 
   async enterVr(): Promise<void> {
-    await this.vr.enter();
+    try {
+      await this.vr.enter();
+    } catch (error) {
+      this.reportVrError("enter", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+      throw error;
+    }
+  }
+
+  /**
+   * Fallo dentro del modo VR: a la analítica como `vr_error`, con la etapa y
+   * el navegador, y enviado ya (una sesión de gafas se cierra de golpe).
+   */
+  private reportVrError(stage: string, detail: string): void {
+    this.analytics.track({ event: "vr_error", sceneId: this.currentId ?? undefined, meta: { stage, detail, mode: this.vr.currentMode, ...vrClientInfo() } });
+    this.analytics.flush();
   }
 
   exitVr(): void {
@@ -1602,6 +1621,20 @@ export class TourViewer {
     }
     this.loaded.clear();
     this.viewer.destroy();
+  }
+}
+
+/** Navegador y capacidades, para entender los fallos del modo VR a distancia. */
+function vrClientInfo(): Record<string, unknown> {
+  try {
+    return {
+      ua: navigator.userAgent.slice(0, 300),
+      xr: (navigator as { xr?: unknown }).xr != null,
+      secure: typeof isSecureContext === "undefined" ? null : isSecureContext,
+      framed: window.top !== window,
+    };
+  } catch {
+    return { framed: true };
   }
 }
 

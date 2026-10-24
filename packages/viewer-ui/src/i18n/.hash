@@ -168,7 +168,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "cs": {
     "scenes": "fc2bec7ca714",
@@ -339,7 +340,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "da": {
     "scenes": "fc2bec7ca714",
@@ -510,7 +512,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "de": {
     "help_drag": "065a596a3851",
@@ -681,7 +684,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "el": {
     "scenes": "fc2bec7ca714",
@@ -852,7 +856,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "fi": {
     "scenes": "fc2bec7ca714",
@@ -1023,7 +1028,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "fil": {
     "scenes": "fc2bec7ca714",
@@ -1194,7 +1200,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "fr": {
     "scenes": "fc2bec7ca714",
@@ -1365,7 +1372,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "he": {
     "scenes": "fc2bec7ca714",
@@ -1536,7 +1544,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "hr": {
     "scenes": "fc2bec7ca714",
@@ -1707,7 +1716,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "hu": {
     "scenes": "fc2bec7ca714",
@@ -1878,7 +1888,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "id": {
     "scenes": "fc2bec7ca714",
@@ -2049,7 +2060,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "it": {
     "scenes": "fc2bec7ca714",
@@ -2220,7 +2232,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "ja": {
     "scenes": "fc2bec7ca714",
@@ -2391,7 +2404,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "ko": {
     "scenes": "fc2bec7ca714",
@@ -2562,7 +2576,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "ms": {
     "scenes": "fc2bec7ca714",
@@ -2733,7 +2748,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "nl": {
     "scenes": "fc2bec7ca714",
@@ -2904,7 +2920,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "no": {
     "scenes": "fc2bec7ca714",
@@ -3075,7 +3092,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "pl": {
     "scenes": "fc2bec7ca714",
@@ -3246,7 +3264,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "pt": {
     "scenes": "fc2bec7ca714",
@@ -3417,7 +3436,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "ro": {
     "scenes": "fc2bec7ca714",
@@ -3588,7 +3608,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "ru": {
     "scenes": "fc2bec7ca714",
@@ -3759,7 +3780,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "sk": {
     "scenes": "fc2bec7ca714",
@@ -3930,7 +3952,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "sv": {
     "scenes": "fc2bec7ca714",
@@ -4101,7 +4124,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "th": {
     "scenes": "fc2bec7ca714",
@@ -4272,7 +4296,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "tr": {
     "scenes": "fc2bec7ca714",
@@ -4443,7 +4468,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "uk": {
     "scenes": "fc2bec7ca714",
@@ -4614,7 +4640,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "vi": {
     "scenes": "fc2bec7ca714",
@@ -4785,7 +4812,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "zh-Hans": {
     "scenes": "fc2bec7ca714",
@@ -4956,7 +4984,8 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   },
   "zh-Hant": {
     "scenes": "fc2bec7ca714",
@@ -5127,6 +5156,7 @@
     "floorplan_show_spots": "423aa35d6628",
     "floorplan_levels": "995a1655d691",
     "map_toggle_hint": "63152dc246f7",
-    "help_map_key": "3f1658c443b3"
+    "help_map_key": "3f1658c443b3",
+    "vr_open_new_tab": "01f31df58935"
   }
 }

@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Görgetés le",
   "compare_hint": "Mutass rá, és tartsd lenyomva az elválasztó mozgatásához",
   "vr_needs_https": "A VR-mód biztonságos kapcsolatot igényel (HTTPS).",
+  "vr_open_new_tab": "A virtuális valóság nem engedélyezett ezen az oldalon: a séta új lapon nyílik meg.",
   "vr_hint_hands": "Célzz a kezeddel vagy a kontrollerrel, és csippents az aktiváláshoz",
   "hotspot_navigation": "Navigáció",
   "hotspot_text": "Szöveg",

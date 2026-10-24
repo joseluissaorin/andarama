@@ -115,6 +115,7 @@
   "pdf_scroll_down": "向下滚动",
   "compare_hint": "指向并按住即可移动分割线",
   "vr_needs_https": "VR 模式需要安全连接（HTTPS）。",
+  "vr_open_new_tab": "此页面不允许使用虚拟现实，导览将在新标签页中打开。",
   "vr_hint_hands": "用手或手柄指向，捏合即可激活",
   "hotspot_navigation": "导航",
   "hotspot_text": "文本",

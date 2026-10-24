@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Bajar",
   "compare_hint": "Apunta y mantén para mover el divisor",
   "vr_needs_https": "El modo VR necesita una conexión segura (HTTPS).",
+  "vr_open_new_tab": "La realidad virtual no está permitida dentro de esta página: el recorrido se abre en una pestaña nueva.",
   "vr_hint_hands": "Apunta con la mano o el mando y pellizca para activar",
   "hotspot_navigation": "Navegación",
   "hotspot_text": "Texto",

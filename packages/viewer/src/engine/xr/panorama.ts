@@ -306,6 +306,10 @@ export interface CubePanoramaStats {
   /** Milisegundos hasta tener el nivel 0 entero y hasta terminar. */
   baseMs: number | null;
   completeMs: number | null;
+  /** Teselas que no llegaron o no se pudieron subir. */
+  failed: number;
+  /** Primera causa de fallo (diagnóstico). */
+  firstError: string | null;
 }
 
 interface FaceStage {
@@ -343,7 +347,7 @@ export class CubePanorama {
     this.sizes = cubeLevelSizes(source.faceSize, source.levels);
     this.level = chooseCubeLevel(this.sizes, options.targetFace);
     const n = Math.max(1, Math.ceil(this.sizes[this.level]! / source.tileSize));
-    this.stats = { faceSize: this.sizes[this.level]!, tilesDone: 0, tilesTotal: 6 * n * n + (this.level > 0 ? 6 : 0), baseMs: null, completeMs: null };
+    this.stats = { faceSize: this.sizes[this.level]!, tilesDone: 0, tilesTotal: 6 * n * n + (this.level > 0 ? 6 : 0), baseMs: null, completeMs: null, failed: 0, firstError: null };
     this.baseReady = new Promise((r) => (this.resolveBase = r));
     this.complete = new Promise((r) => (this.resolveComplete = r));
   }
@@ -405,8 +409,9 @@ export class CubePanorama {
         let img: Decoded | null = null;
         try {
           img = await store.decode(tile.url, signal);
-        } catch {
+        } catch (error) {
           img = null;
+          if (!this.disposed) this.fail(`${tile.url}: ${String(error)}`);
         }
         if (this.disposed) {
           img?.close?.();
@@ -423,6 +428,11 @@ export class CubePanorama {
     return this;
   }
 
+  private fail(reason: string): void {
+    this.stats.failed++;
+    this.stats.firstError ??= reason.slice(0, 300);
+  }
+
   private finish(): void {
     if (this.stats.completeMs != null) return;
     this.stats.completeMs = this.now() - this.started;
@@ -437,8 +447,12 @@ export class CubePanorama {
       // Nivel 0: la tesela es la cara entera
       if (st.tex == null) st.tex = r.createTexture();
       if (r.upload(st.tex, img)) st.any = true;
+      else this.fail(`${tile.url}: ${r.lastError ?? "upload"}`);
     } else if (st.tex != null) {
       if (r.uploadSub(st.tex, tile.x * this.source.tileSize, tile.y * this.source.tileSize, img)) st.any = true;
+      else this.fail(`${tile.url}: ${r.lastError ?? "uploadSub"}`);
+    } else {
+      this.fail(`${tile.url}: ${r.lastError ?? "sin textura"}`);
     }
     st.left--;
     // Cara buena completa: la de baja ya no se ve, se libera

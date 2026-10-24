@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Rulla nedåt",
   "compare_hint": "Peka och håll nere för att flytta delaren",
   "vr_needs_https": "VR-läget kräver en säker anslutning (HTTPS).",
+  "vr_open_new_tab": "Virtuell verklighet tillåts inte på den här sidan: rundturen öppnas i en ny flik.",
   "vr_hint_hands": "Peka med handen eller handkontrollen och nyp för att aktivera",
   "hotspot_navigation": "Navigering",
   "hotspot_text": "Text",

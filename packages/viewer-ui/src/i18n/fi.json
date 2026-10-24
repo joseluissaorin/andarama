@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Vieritä alas",
   "compare_hint": "Osoita ja pidä pohjassa siirtääksesi jakajaa",
   "vr_needs_https": "VR-tila vaatii suojatun yhteyden (HTTPS).",
+  "vr_open_new_tab": "Virtuaalitodellisuus ei ole sallittu tällä sivulla: virtuaalikierros avautuu uuteen välilehteen.",
   "vr_hint_hands": "Osoita kädellä tai ohjaimella ja nipistä aktivoidaksesi",
   "hotspot_navigation": "Navigointi",
   "hotspot_text": "Teksti",

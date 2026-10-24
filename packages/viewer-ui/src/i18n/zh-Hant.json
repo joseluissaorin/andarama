@@ -115,6 +115,7 @@
   "pdf_scroll_down": "向下捲動",
   "compare_hint": "指向並按住即可移動分隔線",
   "vr_needs_https": "VR 模式需要安全連線 (HTTPS)。",
+  "vr_open_new_tab": "此頁面不允許使用虛擬實境：虛擬導覽將在新分頁開啟。",
   "vr_hint_hands": "以手部或控制器指向，捏合即可啟用",
   "hotspot_navigation": "巡覽",
   "hotspot_text": "文字",

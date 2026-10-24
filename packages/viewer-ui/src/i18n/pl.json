@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Przewiń w dół",
   "compare_hint": "Wskaż i przytrzymaj, aby przesunąć linię podziału",
   "vr_needs_https": "Tryb VR wymaga bezpiecznego połączenia (HTTPS).",
+  "vr_open_new_tab": "Wirtualna rzeczywistość nie jest dozwolona na tej stronie: spacer otwiera się w nowej karcie.",
   "vr_hint_hands": "Wskazuj ręką lub kontrolerem i ściśnij palce, aby aktywować",
   "hotspot_navigation": "Nawigacja",
   "hotspot_text": "Tekst",

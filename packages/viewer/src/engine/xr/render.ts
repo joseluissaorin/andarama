@@ -52,6 +52,8 @@ export interface Geometry {
 
 export class XrRenderer {
   readonly gl: WebGLRenderingContext;
+  /** Último fallo de subida a la GPU (diagnóstico del modo VR). */
+  lastError: string | null = null;
   private program: WebGLProgram;
   private loc: Record<string, WebGLUniformLocation | null> = {};
   private attrPos = 0;
@@ -158,11 +160,13 @@ export class XrRenderer {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     } catch (error) {
       console.warn("[andarama] no se pudo subir la textura VR", error);
+      this.lastError = `texImage2D: ${String(error)}`;
       return false;
     }
     const error = gl.getError();
     if (error !== gl.NO_ERROR) {
       console.warn(`[andarama] error de GL ${error} al subir la textura VR`);
+      this.lastError = `texImage2D: GL ${error}`;
       return false;
     }
     return true;
@@ -182,6 +186,7 @@ export class XrRenderer {
     if (gl.getError() !== gl.NO_ERROR) {
       gl.deleteTexture(tex);
       console.warn(`[andarama] no cabe una textura de ${width}×${height} en la GPU`);
+      this.lastError = `alloc ${width}x${height}`;
       return null;
     }
     return tex;
@@ -195,9 +200,12 @@ export class XrRenderer {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, source);
     } catch (error) {
       console.warn("[andarama] no se pudo subir una tesela VR", error);
+      this.lastError = `texSubImage2D: ${String(error)}`;
       return false;
     }
-    return gl.getError() === gl.NO_ERROR;
+    const error = gl.getError();
+    if (error !== gl.NO_ERROR) this.lastError = `texSubImage2D: GL ${error}`;
+    return error === gl.NO_ERROR;
   }
 
   /** Lado máximo de textura que se usará: el del dispositivo, sin pasar de 8192. */

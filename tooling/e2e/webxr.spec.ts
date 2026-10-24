@@ -47,6 +47,13 @@ async function installXrMock(page: Page): Promise<void> {
     const state = { frames: 0, sessionOptions: null as unknown, ended: false, aim: { yaw: 0, pitch: 0 }, pinch: 0.06, jointsRead: 0 };
     window.__xr = state;
 
+    // Como en Meta Quest: mientras dura la sesión inmersiva, el
+    // requestAnimationFrame de la ventana no corre. Todo lo que dependa de él
+    // (la transición de Marzipano, por ejemplo) se queda parado, y así se nota.
+    const windowRaf = window.requestAnimationFrame.bind(window);
+    let immersive = false;
+    window.requestAnimationFrame = ((cb: FrameRequestCallback) => (immersive ? 0 : windowRaf(cb))) as typeof window.requestAnimationFrame;
+
     // Nombres exactos del módulo XRHand (25 articulaciones por mano).
     const JOINTS = [
       "wrist",
@@ -108,7 +115,7 @@ async function installXrMock(page: Page): Promise<void> {
       }
       requestAnimationFrame(cb: FrameRequestCallback): number {
         this.callbacks.push(cb);
-        return window.requestAnimationFrame((t) => {
+        return windowRaf((t) => {
           const pending = this.callbacks.shift();
           if (pending == null || state.ended) return;
           state.frames++;
@@ -117,6 +124,7 @@ async function installXrMock(page: Page): Promise<void> {
       }
       async end(): Promise<void> {
         state.ended = true;
+        immersive = false;
         this.dispatchEvent(new Event("end"));
       }
     }
@@ -178,6 +186,7 @@ async function installXrMock(page: Page): Promise<void> {
         async requestSession(_mode: string, options: unknown) {
           state.sessionOptions = options;
           state.ended = false;
+          immersive = true;
           return session;
         },
         addEventListener: () => {},

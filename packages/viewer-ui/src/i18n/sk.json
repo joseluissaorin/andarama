@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Posunúť nadol",
   "compare_hint": "Zamiest a podrž pre posun deliacej čiary",
   "vr_needs_https": "Režim VR vyžaduje zabezpečené pripojenie (HTTPS).",
+  "vr_open_new_tab": "Virtuálna realita nie je na tejto stránke povolená: prehliadka sa otvorí na novej karte.",
   "vr_hint_hands": "Zameraj rukou alebo ovládačom a štipnutím aktivuj",
   "hotspot_navigation": "Navigácia",
   "hotspot_text": "Text",

@@ -65,6 +65,20 @@ export interface MountedSkin {
  * los tours publicados, los paquetes exportados y la vista previa del
  * Studio (esta ultima con editMode).
  */
+/**
+ * true si el visor está dentro de un iframe que no deja usar WebXR: el
+ * navegador tiene WebXR pero la política de permisos del marco lo bloquea.
+ */
+function xrBlockedByFrame(): boolean {
+  try {
+    if (window.top === window || !("xr" in navigator)) return false;
+    const policy = (document as { featurePolicy?: { allowsFeature(f: string): boolean } }).featurePolicy;
+    return policy?.allowsFeature("xr-spatial-tracking") === false;
+  } catch {
+    return false;
+  }
+}
+
 export function mountViewer(options: SkinOptions): MountedSkin {
   registerUiIcons();
   const tour = options.tour;
@@ -429,6 +443,15 @@ export function mountViewer(options: SkinOptions): MountedSkin {
       // modo cardboard, así que conviene avisar de por qué no hay inmersión.
       if (!isSecureContext && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
         toast(container, t("vr_needs_https"));
+      }
+      // Incrustado sin permiso de VR (Moodle, webs de terceros sin
+      // `allow="xr-spatial-tracking"`): las gafas negarían la inmersión y se
+      // caería al modo cartón, dos imágenes en una ventana plana. Se abre el
+      // recorrido en una pestaña propia, donde el botón sí entra en VR.
+      if (xrBlockedByFrame()) {
+        toast(container, t("vr_open_new_tab"));
+        window.open(location.href, "_blank", "noopener");
+        return;
       }
       // El permiso de movimiento de iOS se pide **aquí**, dentro del gesto del
       // usuario: si se espera a montar el modo cartón, Safari ya lo ha

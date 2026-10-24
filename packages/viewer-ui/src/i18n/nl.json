@@ -115,6 +115,7 @@
   "pdf_scroll_down": "Omlaag scrollen",
   "compare_hint": "Richt en houd vast om de scheidingslijn te bewegen",
   "vr_needs_https": "De VR-modus heeft een beveiligde verbinding (HTTPS) nodig.",
+  "vr_open_new_tab": "Virtual reality is niet toegestaan op deze pagina: de tour opent in een nieuw tabblad.",
   "vr_hint_hands": "Richt met je hand of controller en knijp om te activeren",
   "hotspot_navigation": "Navigatie",
   "hotspot_text": "Tekst",
