@@ -99,7 +99,7 @@ export interface QueueAdapter {
 
 export interface AnalyticsEvent {
   tourSlug: string;
-  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "vr_error" | "vr_end" | "heartbeat" | "client_error";
+  event: "view" | "scene" | "hotspot" | "duration" | "quiz" | "form" | "share" | "vr" | "vr_error" | "vr_end" | "heartbeat" | "client_error" | "diag";
   sceneId?: string;
   hotspotId?: string;
   lang?: string;

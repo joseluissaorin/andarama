@@ -36,6 +36,7 @@ import { VRManager, type VrEnvironment, type VrHotspot, type VrPrefetch } from "
 import type { VrCubeSource } from "./engine/xr/panorama.js";
 import { marzipanoToVr } from "./engine/xr/math.js";
 import { switchMarzipanoScene } from "./engine/xr/transition.js";
+import { diag, diagMark } from "./diag.js";
 import { SceneMarkers } from "./hotspots/markers.js";
 import { pendingGates, type GateReason } from "./engine/gate.js";
 import { QuizTracker } from "./engine/quiz.js";
@@ -122,6 +123,23 @@ export class TourViewer {
       controls: { mouseViewMode: "drag" },
       stage: { preserveDrawingBuffer: true },
     });
+    {
+      // El primer fotograma pintado y la pérdida del contexto WebGL (la GPU
+      // del Quest lo suelta si se queda sin memoria) van al diagnóstico
+      const stage = this.viewer.stage() as { domElement?: () => HTMLElement; addEventListener?: (ev: string, fn: () => void) => void; removeEventListener?: (ev: string, fn: () => void) => void };
+      const canvas = stage.domElement?.();
+      canvas?.addEventListener("webglcontextlost", () => diagMark("webgl:contexto-perdido"));
+      canvas?.addEventListener("webglcontextrestored", () => diagMark("webgl:contexto-recuperado"));
+      if (canvas == null || !(canvas instanceof HTMLCanvasElement) || canvas.getContext("webgl") == null) diagMark("webgl:sin-contexto");
+      let painted = false;
+      const onRender = (): void => {
+        if (painted) return;
+        painted = true;
+        diagMark("primer-fotograma");
+        stage.removeEventListener?.("renderComplete", onRender);
+      };
+      stage.addEventListener?.("renderComplete", onRender);
+    }
 
     this.vars = new VariableStore(this.tour.variables);
     this.vars.subscribe((snapshot) => {
@@ -224,6 +242,7 @@ export class TourViewer {
       loadPdf: this.options.loadPdf,
       onDiagnostic: (stage, detail) => this.reportVrError(stage, detail),
       onSessionSummary: (summary) => {
+        diagMark("vr:fin", summary);
         this.analytics.track({ event: "vr_end", sceneId: this.currentId ?? undefined, meta: { ...summary, ...vrClientInfo() } });
         this.analytics.flush();
       },
@@ -254,6 +273,7 @@ export class TourViewer {
     this.vr.onChange = (active, mode) => {
       this.emit("vrChange", { active, mode });
       if (active) this.analytics.track({ event: "vr", sceneId: this.currentId ?? undefined, meta: { mode, ...vrClientInfo() } });
+      diagMark(active ? "vr:dentro" : "vr:fuera", mode);
     };
 
     const slug = (this.tour as { meta: { title: unknown } }).meta != null ? this.slugForAnalytics() : "tour";
@@ -303,34 +323,21 @@ export class TourViewer {
   private async bootstrap(sceneId: string, view: ViewParams, allowIntro: boolean): Promise<void> {
     const useIntro = allowIntro && !this.reducedMotion && this.tour.start.intro === "littlePlanet";
     // Un arranque que falla o se cuelga no llegaba nunca al «view»: en las
-    // gafas se veía la pantalla vacía y en la analítica, nada. Ahora el fallo
-    // y la espera larga quedan registrados como `client_error`, con la etapa.
-    let stage = "load";
-    const watchdog = setTimeout(() => {
-      this.analytics.track({ event: "client_error", sceneId, meta: { stage: `boot_stall:${stage}`, ...vrClientInfo() } });
-      this.analytics.flush();
-    }, 20000);
+    // gafas se veía la pantalla vacía y en la analítica, nada. Cada etapa
+    // queda en el diagnóstico (diag.ts), que avisa solo si no se llega al final.
+    diagMark("escena:inicio", { scene: sceneId.slice(0, 6), kind: this.tour.scenes.find((s) => s.id === sceneId)?.source.kind });
     try {
       await this.goTo(sceneId, {
         view: useIntro ? (littlePlanetIntroParams() as ViewParams) : view,
         transition: { kind: "cut" },
         force: true,
         skipHistory: true,
-        onStage: (s) => {
-          stage = s;
-        },
+        onStage: (stage) => diagMark(`escena:${stage}`),
       });
     } catch (err) {
-      clearTimeout(watchdog);
-      this.analytics.track({
-        event: "client_error",
-        sceneId,
-        meta: { stage: `boot:${stage}`, detail: String((err as Error)?.stack ?? err).slice(0, 500), ...vrClientInfo() },
-      });
-      this.analytics.flush();
+      diag()?.error("primera-escena", err);
       throw err;
     }
-    clearTimeout(watchdog);
     this.analytics.track({ event: "view" });
     this.startHeartbeat();
     if (useIntro) {
@@ -340,6 +347,10 @@ export class TourViewer {
       }, 350);
     }
     this.emit("ready", { scene: this.currentScene()! });
+    // En el Studio el visor va dentro del editor: allí «listo» lo dice el Studio
+    const d = diag();
+    if (d?.app === "viewer") d.markReady("primera-escena");
+    else diagMark("visor:listo");
     this.applyIdleBehaviors();
   }
 
@@ -522,20 +533,47 @@ export class TourViewer {
     const src = entry.scene.source;
     if (src.kind !== "multires" || this.basePreloaded.has(entry.scene.id)) return Promise.resolve();
     this.basePreloaded.add(entry.scene.id);
+    const t0 = performance.now();
+    let ok = 0;
+    let failed = 0;
+    let firstFail: string | null = null;
     const loads = baseLevelTileUrls(src, this.baseUrl).map(
       (u) =>
         new Promise<void>((res) => {
           const img = new Image();
           img.crossOrigin = "anonymous";
-          img.onload = () => res();
-          img.onerror = () => res();
+          img.onload = () => {
+            ok++;
+            res();
+          };
+          img.onerror = () => {
+            failed++;
+            firstFail ??= u.split("/").slice(-3).join("/");
+            res();
+          };
           img.src = u;
         }),
     );
+    const total = loads.length;
+    let timedOut = false;
     return Promise.race([
       Promise.all(loads).then(() => undefined),
-      new Promise<void>((r) => setTimeout(r, 2500)),
-    ]);
+      new Promise<void>((r) =>
+        setTimeout(() => {
+          timedOut = true;
+          r();
+        }, 2500),
+      ),
+    ]).then(() => {
+      diagMark(failed > 0 || timedOut ? "teselas:base:problema" : "teselas:base", {
+        ok,
+        failed,
+        total,
+        ms: Math.round(performance.now() - t0),
+        ...(timedOut ? { timeout: true } : {}),
+        ...(firstFail != null ? { first: firstFail } : {}),
+      });
+    });
   }
 
   /** Libera las escenas menos usadas para no acumular memoria en tours grandes. */
@@ -717,6 +755,7 @@ export class TourViewer {
     if (this.options.deepLinks !== false) replaceHash(sceneId, this.view());
 
     this.analytics.track({ event: "scene", sceneId });
+    diagMark("escena", `${sceneId.slice(0, 6)} ${entry.scene.source.kind}${this.vr.active ? " vr" : ""}`);
     this.emit("sceneChange", {
       scene: entry.scene,
       previous: previousId != null ? (this.loaded.get(previousId)?.scene ?? null) : null,
@@ -1412,6 +1451,8 @@ export class TourViewer {
    */
   private reportVrError(stage: string, detail: string): void {
     this.analytics.track({ event: "vr_error", sceneId: this.currentId ?? undefined, meta: { stage, detail, mode: this.vr.currentMode, ...vrClientInfo() } });
+    diagMark(`vr:error:${stage}`, detail);
+    diag()?.flush(`vr_error:${stage}`);
     this.analytics.flush();
   }
 

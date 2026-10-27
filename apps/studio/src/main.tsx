@@ -16,7 +16,7 @@ import "./index.css";
 import { Shell } from "./components/Shell";
 import { InformeProblemaDialog } from "./components/InformeProblema";
 import { setupPwa } from "./pwa";
-import { setupClientErrors } from "./clientErrors";
+import { diag, diagMark, installDiag, cleanPath } from "@andarama/viewer";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { AuthPage } from "./pages/AuthPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -176,7 +176,26 @@ declare module "@tanstack/react-router" {
   }
 }
 
-setupClientErrors();
+// Diagnóstico del arranque y de los fallos (diag.ts en @andarama/viewer): la
+// línea de tiempo va a /ingest/e como `diag` y los errores como
+// `client_error`. Con ?diag=1 se ve en pantalla.
+installDiag({
+  app: "studio",
+  slug: "studio",
+  endpoint: "/ingest/e",
+  watchFetch: ["/api/"],
+  snapshot: () => ({
+    cargando: document.querySelector<HTMLElement>("[data-cargando]")?.dataset.cargando ?? null,
+    root: document.getElementById("root")?.childElementCount ?? -1,
+  }),
+});
+diagMark("studio:version", typeof __ANDARAMA_VERSION__ === "string" ? __ANDARAMA_VERSION__ : "dev");
+router.subscribe("onResolved", (e) => {
+  const path = cleanPath(e.toLocation.pathname);
+  diagMark("ruta", path);
+  // Sin sesión, la página de entrada es la meta del arranque
+  if (/\/(login|register)$/.test(path)) diag()?.markReady(path.slice(path.lastIndexOf("/") + 1));
+});
 setupPwa();
 
 // El plan elegido en la web (`/register?plan=paseo`) sobrevive al alta y
@@ -186,6 +205,7 @@ rememberPlanIntent();
 // La instancia dice qué puerta usa antes de pintar nada: con Clerk, el
 // Studio entero vive dentro de su proveedor; sin él, como siempre.
 void loadInstanceConfig().then(() => {
+  diagMark("render", isClerkMode() ? "clerk" : "local");
   // De dónde viene la visita (gclid, utm_*): solo tiene sentido con planes
   if (isClerkMode()) captureAttributionFromBrowser();
   const app = (
@@ -196,4 +216,4 @@ void loadInstanceConfig().then(() => {
   ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>{isClerkMode() ? <AndaClerkProvider>{app}</AndaClerkProvider> : app}</React.StrictMode>,
   );
-});
+}).catch((err: unknown) => diag()?.error("render", err));

@@ -1,6 +1,6 @@
 import { mountViewer } from "./skin.js";
 import type { Tour } from "@andarama/schema";
-import { parseDeepLink } from "@andarama/viewer";
+import { parseDeepLink, installDiag, diagMark, diag } from "@andarama/viewer";
 import { ensureUiLang } from "./i18n.js";
 import { baseFromTourUrl } from "./url.js";
 import { launchParams } from "./quiz-result.js";
@@ -45,20 +45,41 @@ const VERSION = typeof __ANDARAMA_VERSION__ === "string" ? __ANDARAMA_VERSION__ 
 window.Andarama = { mount: mountViewer, version: VERSION };
 
 
+// Diagnóstico del arranque (diag.ts): se instala antes de nada para que un
+// fallo en la carga del tour o del idioma también quede registrado.
+installDiag({
+  app: "viewer",
+  slug: /\/t\/([^/?#]+)/.exec(location.pathname)?.[1] ?? "export",
+  endpoint: window.Andarama_CONFIG?.analyticsEndpoint ?? null,
+  snapshot: () => ({
+    loader: document.querySelector(".anda-loading") != null,
+    canvas: document.querySelector("#andarama canvas") != null,
+  }),
+});
+diagMark("visor:version", VERSION);
+
 async function boot(): Promise<void> {
   const container = document.getElementById("andarama");
-  if (container == null) return;
+  if (container == null) {
+    diagMark("visor:sin-contenedor");
+    return;
+  }
   container.dataset.version = VERSION;
   const cfg: StandaloneConfig = window.Andarama_CONFIG ?? {};
   const tourUrl = cfg.tourUrl ?? container.dataset.tour;
   let tour = cfg.tour;
   if (tour == null && tourUrl != null) {
+    diagMark("tour.json:pide");
+    const t0 = performance.now();
     const res = await fetch(tourUrl);
     if (!res.ok) {
+      diag()?.error("tour.json", `HTTP ${res.status}`);
       container.textContent = `Error ${res.status} cargando el tour`;
       return;
     }
-    tour = (await res.json()) as Tour;
+    const text = await res.text();
+    tour = JSON.parse(text) as Tour;
+    diagMark("tour.json", { ms: Math.round(performance.now() - t0), kb: Math.round(text.length / 1024), scenes: tour.scenes.length });
   }
   if (tour == null) {
     container.textContent = "Sin configuración de tour";
@@ -71,10 +92,12 @@ async function boot(): Promise<void> {
   // montar para que la interfaz no parpadee en inglés.
   const linkLang = parseDeepLink(location.href).lang;
   await ensureUiLang(linkLang != null && tour.meta.langs.includes(linkLang) ? linkLang : tour.meta.defaultLang);
+  diagMark("idioma", document.documentElement.lang);
   // Lanzamiento desde un LMS: /api/v1/lti/launch redirige con ?lti= y ?name=
   const lanzamiento = launchParams(location.search);
   // La instancia queda accesible en window.Andarama.instance: los integradores
   // (y las pruebas) pueden pilotar el visor ya montado sin volver a montarlo.
+  diagMark("montaje");
   window.Andarama!.instance = mountViewer({
     container,
     tour,
@@ -101,10 +124,15 @@ async function boot(): Promise<void> {
           }
         : undefined,
   });
+  diagMark("montado");
+}
+
+function arrancar(): void {
+  boot().catch((err: unknown) => diag()?.error("arranque", err));
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => void boot());
+  document.addEventListener("DOMContentLoaded", arrancar);
 } else {
-  void boot();
+  arrancar();
 }

@@ -1,5 +1,5 @@
 import { langDir, langNativeName, type Tour } from "@andarama/schema";
-import { createIconSvg, resolveUrl, TourViewer, type QuizStateEvent } from "@andarama/viewer";
+import { createIconSvg, diagMark, resolveUrl, TourViewer, type QuizStateEvent } from "@andarama/viewer";
 import { injectStyles } from "./styles.js";
 import { createTranslator, ensureUiLang, type Translator } from "./i18n.js";
 import { registerUiIcons } from "./icons.js";
@@ -284,7 +284,11 @@ export function mountViewer(options: SkinOptions): MountedSkin {
       el("div", { className: "anda-loading__spinner" }));
     container.appendChild(loading);
     viewer.on("ready", () => loading.remove());
-    setTimeout(() => loading.remove(), 15000);
+    setTimeout(() => {
+      // Se quita para no tapar, pero que conste: el visor no llegó a «listo»
+      if (loading.isConnected) diagMark("cargando:retirado-15s");
+      loading.remove();
+    }, 15000);
   }
 
   // ------- Controles laterales -------
@@ -439,6 +443,7 @@ export function mountViewer(options: SkinOptions): MountedSkin {
 
   if (ui.vr !== false) {
     const vrBtn = iconButton("glasses", t("vr_mode"), () => {
+      diagMark("vr:boton", { secure: isSecureContext, framed: xrBlockedByFrame() });
       // WebXR solo existe en contextos seguros: sin HTTPS el visor entra en
       // modo cardboard, así que conviene avisar de por qué no hay inmersión.
       if (!isSecureContext && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
@@ -459,7 +464,10 @@ export function mountViewer(options: SkinOptions): MountedSkin {
       void viewer
         .requestMotionPermission()
         .then(() => viewer.enterVr())
-        .catch((error: unknown) => console.warn("[andarama] no se pudo entrar en VR", error));
+        .catch((error: unknown) => {
+          diagMark("vr:no-entra", error instanceof Error ? `${error.name}: ${error.message}` : String(error));
+          console.warn("[andarama] no se pudo entrar en VR", error);
+        });
     });
     viewer.on("vrChange", (e) => {
       vrBtn.setAttribute("aria-pressed", String(e.active));

@@ -9,6 +9,7 @@ import { Criatura } from "./Criatura";
 import { LangPicker } from "./LangPicker";
 import { getClerk, isClerkMode } from "../clerk";
 import { peekPlanIntent } from "../intent";
+import { diag, diagMark } from "@andarama/viewer";
 import { TrialBanner } from "./TrialBanner";
 import { AyudaBeta } from "./AyudaBeta";
 import logoAndarama from "../brand/logo-andarama.svg";
@@ -29,6 +30,13 @@ export function Shell(): React.ReactNode {
   }, [bootstrap]);
 
   const clerkSinApi = loaded && me?.user == null && getClerk()?.isSignedIn() === true;
+
+  // Diagnóstico: en qué punto del arranque está el armazón
+  const listo = loaded && me?.user != null;
+  useEffect(() => {
+    diagMark("shell", { loaded, user: me?.user != null, clerkSinApi });
+    if (listo) diag()?.markReady("shell");
+  }, [loaded, me?.user, clerkSinApi, listo]);
 
   useEffect(() => {
     if (loaded && me?.user == null && !clerkSinApi) {

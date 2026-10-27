@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
-import { ClerkLoaded, ClerkLoading, ClerkProvider, useAuth as useClerkAuth, useClerk } from "@clerk/react";
+import { ClerkFailed, ClerkLoaded, ClerkLoading, ClerkProvider, useAuth as useClerkAuth, useClerk } from "@clerk/react";
+import { diag, diagMark } from "@andarama/viewer";
 import { esES } from "@clerk/localizations";
 import type { UiLang } from "@andarama/schema";
 
@@ -69,8 +70,10 @@ export async function loadInstanceConfig(): Promise<InstanceConfig> {
   try {
     const res = await fetch("/api/v1/config", { credentials: "same-origin" });
     if (res.ok) instanceConfig = (await res.json()) as InstanceConfig;
-  } catch {
+    diagMark("config", { status: res.status, auth: instanceConfig.auth });
+  } catch (err) {
     // sin API a mano: se asume el modo local
+    diag()?.error("config", err);
   }
   return instanceConfig;
 }
@@ -108,7 +111,21 @@ function ClerkBridge({ children }: { children: React.ReactNode }): React.ReactNo
   const { getToken } = useClerkAuth();
   const clerk = useClerk();
   useLayoutEffect(() => {
-    setAuthTokenProvider(() => getToken());
+    diagMark("clerk:listo", { sesion: clerk.session != null, user: clerk.user != null });
+    let primerToken = true;
+    setAuthTokenProvider(async () => {
+      if (!primerToken) return getToken();
+      primerToken = false;
+      const t0 = performance.now();
+      try {
+        const token = await getToken();
+        diagMark("clerk:token", { ok: token != null, ms: Math.round(performance.now() - t0) });
+        return token;
+      } catch (err) {
+        diag()?.error("clerk:token", err);
+        throw err;
+      }
+    });
     clerkHandle = {
       isSignedIn: () => clerk.session != null,
       signOut: () => clerk.signOut({ redirectUrl: `${studioPrefix()}/login` }),
@@ -127,10 +144,27 @@ function ClerkBridge({ children }: { children: React.ReactNode }): React.ReactNo
 
 function Cargando(): React.ReactNode {
   const t = useT();
+  useEffect(() => {
+    diagMark("clerk:cargando");
+  }, []);
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3" data-cargando="clerk">
       <Criatura size={64} andando />
       <p className="text-[13px] font-medium text-[var(--anda-text-dim)]">{t("loading")}</p>
+    </div>
+  );
+}
+
+/** Clerk no ha podido cargar (su script, su red o el navegador). */
+function ClerkFallo(): React.ReactNode {
+  const t = useT();
+  useEffect(() => {
+    diag()?.error("clerk:fallo", "ClerkFailed");
+  }, []);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center" data-cargando="clerk-fallo">
+      <Criatura size={64} />
+      <p className="max-w-md text-[14px] font-medium">{t("error")} · Clerk</p>
     </div>
   );
 }
@@ -180,6 +214,9 @@ export function AndaClerkProvider({ children }: { children: React.ReactNode }): 
       <ClerkLoading>
         <Cargando />
       </ClerkLoading>
+      <ClerkFailed>
+        <ClerkFallo />
+      </ClerkFailed>
       <ClerkLoaded>
         <ClerkBridge>{children}</ClerkBridge>
       </ClerkLoaded>
