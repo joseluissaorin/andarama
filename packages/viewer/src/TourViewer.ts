@@ -302,12 +302,35 @@ export class TourViewer {
 
   private async bootstrap(sceneId: string, view: ViewParams, allowIntro: boolean): Promise<void> {
     const useIntro = allowIntro && !this.reducedMotion && this.tour.start.intro === "littlePlanet";
-    await this.goTo(sceneId, {
-      view: useIntro ? (littlePlanetIntroParams() as ViewParams) : view,
-      transition: { kind: "cut" },
-      force: true,
-      skipHistory: true,
-    });
+    // Un arranque que falla o se cuelga no llegaba nunca al «view»: en las
+    // gafas se veía la pantalla vacía y en la analítica, nada. Ahora el fallo
+    // y la espera larga quedan registrados como `client_error`, con la etapa.
+    let stage = "load";
+    const watchdog = setTimeout(() => {
+      this.analytics.track({ event: "client_error", sceneId, meta: { stage: `boot_stall:${stage}`, ...vrClientInfo() } });
+      this.analytics.flush();
+    }, 20000);
+    try {
+      await this.goTo(sceneId, {
+        view: useIntro ? (littlePlanetIntroParams() as ViewParams) : view,
+        transition: { kind: "cut" },
+        force: true,
+        skipHistory: true,
+        onStage: (s) => {
+          stage = s;
+        },
+      });
+    } catch (err) {
+      clearTimeout(watchdog);
+      this.analytics.track({
+        event: "client_error",
+        sceneId,
+        meta: { stage: `boot:${stage}`, detail: String((err as Error)?.stack ?? err).slice(0, 500), ...vrClientInfo() },
+      });
+      this.analytics.flush();
+      throw err;
+    }
+    clearTimeout(watchdog);
     this.analytics.track({ event: "view" });
     this.startHeartbeat();
     if (useIntro) {
@@ -587,6 +610,8 @@ export class TourViewer {
        * usa el modo VR, que dibuja por su cuenta en el bucle de la sesión.
        */
       awaitRender?: boolean;
+      /** Etapa en curso, para el diagnóstico del arranque. */
+      onStage?: (stage: "load" | "preload" | "switch" | "after") => void;
     } = {},
   ): Promise<void> {
     if (this.destroyed) return;
@@ -614,6 +639,7 @@ export class TourViewer {
     // el fundido nunca ocurre sobre tiles a medio cargar. (En VR no hace
     // falta: allí no se ve Marzipano.)
     const awaitRender = opts.awaitRender !== false;
+    opts.onStage?.("preload");
     if (awaitRender) await this.preloadBase(entry);
 
     // Registrar tiempo en la escena anterior
@@ -660,8 +686,10 @@ export class TourViewer {
     if (this.destroyed) return;
     this.currentId = sceneId;
     this.sceneEnterTime = Date.now();
+    opts.onStage?.("switch");
     await switchMarzipanoScene(this.viewer, entry.marzScene, switchOpts, awaitRender);
     if (this.destroyed) return;
+    opts.onStage?.("after");
 
     if (!opts.skipHistory && previousId != null && previousId !== sceneId) {
       this.historyStack.push(previousId);

@@ -16,6 +16,7 @@ import "./index.css";
 import { Shell } from "./components/Shell";
 import { InformeProblemaDialog } from "./components/InformeProblema";
 import { setupPwa } from "./pwa";
+import { setupClientErrors } from "./clientErrors";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { AuthPage } from "./pages/AuthPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -175,6 +176,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
+setupClientErrors();
 setupPwa();
 
 // El plan elegido en la web (`/register?plan=paseo`) sobrevive al alta y

@@ -128,7 +128,7 @@ function ClerkBridge({ children }: { children: React.ReactNode }): React.ReactNo
 function Cargando(): React.ReactNode {
   const t = useT();
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3">
+    <div className="flex h-full flex-col items-center justify-center gap-3" data-cargando="clerk">
       <Criatura size={64} andando />
       <p className="text-[13px] font-medium text-[var(--anda-text-dim)]">{t("loading")}</p>
     </div>

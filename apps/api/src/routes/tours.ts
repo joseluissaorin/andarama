@@ -352,7 +352,7 @@ export function tourRoutes(): Hono<AppEnv> {
     const country = (c.req.raw as { cf?: { country?: string } }).cf?.country;
     for (const e of body.events.slice(0, 50)) {
       const event = String(e.e ?? "");
-      if (!["view", "scene", "hotspot", "duration", "quiz", "form", "share", "vr", "vr_error", "vr_end", "heartbeat"].includes(event)) continue;
+      if (!["view", "scene", "hotspot", "duration", "quiz", "form", "share", "vr", "vr_error", "vr_end", "heartbeat", "client_error"].includes(event)) continue;
       runtime.deferred(
         runtime.analytics.write({
           tourSlug: String(e.t ?? "").slice(0, 80),
@@ -367,8 +367,12 @@ export function tourRoutes(): Hono<AppEnv> {
           durationMs: typeof e.dur === "number" ? Math.min(e.dur, 3600_000) : undefined,
           yawBucket: typeof e.yb === "number" ? e.yb : undefined,
           pitchBucket: typeof e.pb === "number" ? e.pb : undefined,
-          // Solo el diagnóstico del modo VR lleva detalle, y acotado
-          meta: (event === "vr" || event === "vr_error" || event === "vr_end") && typeof e.m === "string" ? e.m.slice(0, 1000) : undefined,
+          // Solo los diagnósticos (modo VR y fallos del visor o del Studio)
+          // llevan detalle, y acotado
+          meta:
+            (event === "vr" || event === "vr_error" || event === "vr_end" || event === "client_error") && typeof e.m === "string"
+              ? e.m.slice(0, 1000)
+              : undefined,
         }),
       );
     }
