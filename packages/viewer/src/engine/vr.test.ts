@@ -616,3 +616,29 @@ describe("Avance solo y saltos dobles (24-10-2026)", () => {
     expect(m.navegaciones).toHaveLength(3);
   });
 });
+
+describe("parones en la sesión inmersiva", () => {
+  type Stats = { maxGapMs: number; longGaps: string[]; hiddenSince: number | null; skipGap: boolean; loadingScenes: number };
+  const conStats = (vr: VRManager) =>
+    vr as unknown as { countFrame(now: number): void; stats: Stats };
+
+  it("las gafas quitadas o el menú de Meta no cuentan como parón; uno de verdad sí, y dice si cargaba una escena", () => {
+    const vr = conStats(montar().vr);
+    vr.countFrame(0);
+    vr.countFrame(14);
+    // La sesión se tapa 26 s: al volver no se mide el hueco
+    vr.stats.hiddenSince = 20;
+    vr.countFrame(26_000);
+    vr.stats.hiddenSince = null;
+    vr.stats.skipGap = true;
+    vr.countFrame(26_020);
+    vr.countFrame(26_034);
+    expect(vr.stats.maxGapMs).toBe(14);
+    expect(vr.stats.longGaps).toEqual([]);
+    // Parón real de 1,5 s mientras carga una escena
+    vr.stats.loadingScenes = 1;
+    vr.countFrame(27_534);
+    expect(vr.stats.maxGapMs).toBe(1500);
+    expect(vr.stats.longGaps).toEqual(["28:1500:carga"]);
+  });
+});

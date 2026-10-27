@@ -24,6 +24,7 @@ import type {
   ViewerEventName,
 } from "./types.js";
 import { baseLevelTileUrls, buildScene, resolveUrl, type BuiltScene } from "./engine/sources.js";
+import { createIconSvg, hasIcon, sanitizeSvg } from "./hotspots/icons.js";
 import { AudioEngine } from "./engine/audio.js";
 import { evalConditions, VariableStore } from "./engine/state.js";
 import { buildDeepLink, parseDeepLink, replaceHash } from "./engine/deeplink.js";
@@ -241,6 +242,7 @@ export class TourViewer {
       getPrefetch: () => this.vrPrefetch(),
       loadPdf: this.options.loadPdf,
       onDiagnostic: (stage, detail) => this.reportVrError(stage, detail),
+      onVisibility: (state) => diagMark("vr:visibilidad", state),
       onSessionSummary: (summary) => {
         diagMark("vr:fin", summary);
         this.analytics.track({ event: "vr_end", sceneId: this.currentId ?? undefined, meta: { ...summary, ...vrClientInfo() } });
@@ -1520,6 +1522,9 @@ export class TourViewer {
           hotspot: h,
           // En una escena plana el yaw/pitch es un sitio de la imagen (flatCoords.ts)
           flat: flat ? anglesToFlat(anchor) : undefined,
+          // El icono del editor también dentro de las gafas (antes, siempre el
+          // pictograma del tipo)
+          iconImage: vrIconImage(h.style?.icon, this.baseUrl),
         };
       });
   }
@@ -1877,4 +1882,32 @@ async function assembleEquirectFromCube(
   } catch {
     return null;
   }
+}
+
+/**
+ * El icono del editor como imagen para el billboard de VR: el propio (URL
+ * resuelta contra la base del tour), el SVG de autor o el del catálogo, estos
+ * dos como data: en blanco (o en su color) para el fondo oscuro de las gafas.
+ */
+export function vrIconImage(
+  icon: { url?: string; svg?: string; name?: string; color?: string } | undefined,
+  baseUrl: string,
+): string | undefined {
+  if (icon == null) return undefined;
+  try {
+    if (icon.svg != null) {
+      let markup = sanitizeSvg(icon.svg);
+      if (markup === "") return undefined;
+      if (!/xmlns=/.test(markup)) markup = markup.replace(/<svg\b/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+    }
+    if (icon.url != null) return resolveUrl(baseUrl, icon.url);
+    if (icon.name != null && hasIcon(icon.name)) {
+      const svg = createIconSvg(icon.name, 96, icon.color ?? "#ffffff");
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+    }
+  } catch {
+    // sin DOM (pruebas) o SVG ilegible: el pictograma del tipo
+  }
+  return undefined;
 }

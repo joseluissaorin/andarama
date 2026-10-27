@@ -196,6 +196,11 @@ router.subscribe("onResolved", (e) => {
   // Sin sesión, la página de entrada es la meta del arranque
   if (/\/(login|register)$/.test(path)) diag()?.markReady(path.slice(path.lastIndexOf("/") + 1));
 });
+// El editor (/p/…) vive fuera del armazón: está listo cuando la cuenta ha
+// cargado con usuario dentro de él (sin esto, el aviso de cuelgue saltaba solo)
+useAuth.subscribe((s) => {
+  if (s.loaded && s.me?.user != null && /\/p\//.test(location.pathname)) diag()?.markReady("editor");
+});
 setupPwa();
 
 // El plan elegido en la web (`/register?plan=paseo`) sobrevive al alta y

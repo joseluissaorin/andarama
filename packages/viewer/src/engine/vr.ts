@@ -91,6 +91,11 @@ export interface VrHotspot {
   hotspot: Hotspot;
   /** En las escenas planas, su sitio en la imagen (0–1 desde arriba a la izquierda). */
   flat?: { x: number; y: number };
+  /**
+   * El icono elegido en el editor, como imagen ya resuelta (URL del icono
+   * propio o SVG en data:). Sin él se dibuja el pictograma del tipo.
+   */
+  iconImage?: string;
 }
 
 export interface VrEnvironment {
@@ -131,6 +136,11 @@ export interface VrSessionSummary {
   controllers: boolean;
   gpu: string | null;
   maxTexture: number | null;
+  /** Tiempo con la sesión tapada (menú de Meta, gafas quitadas): no es un parón. */
+  hiddenMs: number;
+  hiddenCount: number;
+  /** Parones de más de 1 s con la sesión a la vista: «segundo:ms[:carga]». */
+  longGaps: string[];
 }
 
 /** Lo que conviene tener descargado antes de saltar: las escenas vecinas. */
@@ -203,6 +213,8 @@ export interface VrCallbacks {
    * saber qué pasa en las de quien lo usa.
    */
   onDiagnostic?(stage: string, detail: string): void;
+  /** La sesión se tapa o se destapa (menú de Meta, gafas quitadas). */
+  onVisibility?(state: string): void;
   /** Resumen de la sesión al salir (fotogramas, escenas, teselas, GPU). */
   onSessionSummary?(summary: VrSessionSummary): void;
   /** Vista del visor plano, ya en el convenio VR (pitch positivo hacia arriba). */
@@ -257,6 +269,8 @@ export class VRManager {
   private store = new TileStore();
   private prefetchAbort: AbortController | null = null;
   private iconTex = new Map<string, WebGLTexture>();
+  /** Iconos del editor cargados para los billboards (null: no se pudo). */
+  private iconImages = new Map<string, HTMLImageElement | null>();
   private raf = 0;
   private cardboardYawPitch = { yaw: 0, pitch: 0 };
   private orientationHandler: ((e: DeviceOrientationEvent) => void) | null = null;
@@ -494,6 +508,11 @@ export class VRManager {
         cached = scene.cube.allCached();
         scene.cube.start();
         const cube = scene.cube;
+        const stats = this.stats;
+        stats.loadingScenes++;
+        void cube.complete.finally(() => {
+          stats.loadingScenes = Math.max(0, stats.loadingScenes - 1);
+        });
         void cube.complete.then(() => {
           if (!scene.disposed) {
             this.stats.tilesTotal += cube.stats.tilesTotal;
@@ -678,6 +697,22 @@ export class VRManager {
     session.addEventListener("selectstart", (e: any) => this.onSelectStart(e));
     session.addEventListener("select", (e: any) => this.onSelect(e));
     session.addEventListener("end", () => this.teardown());
+    session.addEventListener("visibilitychange", () => {
+      const st = this.stats;
+      const state = (session as { visibilityState?: string }).visibilityState ?? "visible";
+      const now = performance.now();
+      if (state !== "visible") {
+        if (st.hiddenSince == null) {
+          st.hiddenSince = now;
+          st.hiddenCount++;
+        }
+      } else if (st.hiddenSince != null) {
+        st.hiddenMs += now - st.hiddenSince;
+        st.hiddenSince = null;
+        st.skipGap = true;
+      }
+      this.callbacks.onVisibility?.(state);
+    });
 
     // Todo lo que pasa dentro de la sesión va al ritmo de este bucle: en Meta
     // Quest el requestAnimationFrame de la ventana está parado mientras dura.
@@ -1692,7 +1727,9 @@ export class VRManager {
 
   /** Textura del billboard de un hotspot (icono + etiqueta), cacheada por estado. */
   private iconTexture(hs: VrHotspot, active: boolean): WebGLTexture | null {
-    const key = `${hs.id}:${active ? "on" : "off"}:${hs.label}`;
+    const image = hs.iconImage != null ? this.iconImage(hs.iconImage) : undefined;
+    // Mientras el icono carga se pinta el pictograma; al llegar, la clave cambia
+    const key = `${hs.id}:${active ? "on" : "off"}:${hs.label}:${image != null ? hs.iconImage : "glifo"}`;
     const cached = this.iconTex.get(key);
     if (cached != null) return cached;
     if (this.renderer == null) return null;
@@ -1708,7 +1745,16 @@ export class VRManager {
     ctx.lineWidth = 6;
     ctx.strokeStyle = active ? "#d9bcee" : "rgba(255,255,255,0.85)";
     ctx.stroke();
-    drawGlyph(ctx, hs.type);
+    if (image != null) {
+      // Cabe en el círculo sin deformarse
+      const box = 92;
+      const ratio = Math.min(box / image.naturalWidth, box / image.naturalHeight);
+      const w = image.naturalWidth * ratio;
+      const h = image.naturalHeight * ratio;
+      ctx.drawImage(image, 128 - w / 2, 104 - h / 2, w, h);
+    } else {
+      drawGlyph(ctx, hs.type);
+    }
     const label = hs.label.slice(0, 22);
     if (label !== "") {
       // A seis metros y en estéreo, un rótulo de 26 px no se lee. Va más
@@ -1746,9 +1792,52 @@ export class VRManager {
       ctx.textBaseline = "alphabetic";
     }
     const tex = this.renderer.createTexture();
-    this.renderer.upload(tex, canvas);
+    try {
+      this.renderer.upload(tex, canvas);
+    } catch (err) {
+      // Una imagen de otro dominio sin CORS mancha el lienzo y WebGL la
+      // rechaza: se olvida y queda el pictograma
+      if (hs.iconImage != null && image != null) {
+        this.iconImages.set(hs.iconImage, null);
+        this.diagnose("icon", err);
+        this.renderer.deleteTexture(tex);
+        return this.iconTexture(hs, active);
+      }
+      throw err;
+    }
     this.iconTex.set(key, tex);
     return tex;
+  }
+
+  /** La imagen del icono si ya está; si no, la pide una vez y devuelve undefined. */
+  private iconImage(url: string): HTMLImageElement | undefined {
+    const known = this.iconImages.get(url);
+    if (known !== undefined) return known ?? undefined; // cargada, o null si falló
+    if (this.pendingIcons.has(url)) return undefined;
+    this.pendingIcons.add(url);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      this.pendingIcons.delete(url);
+      this.iconImages.set(url, img.naturalWidth > 0 ? img : null);
+      // Los billboards se rehacen en el próximo fotograma, ya con el icono
+      if (img.naturalWidth > 0) this.dropIconTextures();
+    };
+    img.onerror = () => {
+      this.pendingIcons.delete(url);
+      this.iconImages.set(url, null);
+      this.diagnose("icon", new Error(`No carga el icono ${url.slice(0, 80)}`));
+    };
+    img.src = url;
+    return undefined;
+  }
+
+  private pendingIcons = new Set<string>();
+
+  private dropIconTextures(): void {
+    if (this.renderer == null) return;
+    for (const tex of this.iconTex.values()) this.renderer.deleteTexture(tex);
+    this.iconTex.clear();
   }
 
   /**
@@ -1851,7 +1940,17 @@ export class VRManager {
   private countFrame(now: number): void {
     const st = this.stats;
     if (st.frames === 0) st.startedAt = now;
-    else st.maxGapMs = Math.max(st.maxGapMs, now - st.lastAt);
+    else if (st.skipGap || st.hiddenSince != null) {
+      // Volver de la sesión tapada (gafas quitadas, menú de Meta) no es un
+      // parón: el Quest deja de pedir fotogramas mientras tanto
+      st.skipGap = false;
+    } else {
+      const gap = now - st.lastAt;
+      st.maxGapMs = Math.max(st.maxGapMs, gap);
+      if (gap > 1000 && st.longGaps.length < 8) {
+        st.longGaps.push(`${Math.round((now - st.startedAt) / 1000)}:${Math.round(gap)}${st.loadingScenes > 0 ? ":carga" : ""}`);
+      }
+    }
     st.lastAt = now;
     st.frames++;
   }
@@ -1887,6 +1986,9 @@ export class VRManager {
         controllers: st.controllers,
         gpu,
         maxTexture,
+        hiddenMs: Math.round(st.hiddenMs + (st.hiddenSince != null ? performance.now() - st.hiddenSince : 0)),
+        hiddenCount: st.hiddenCount,
+        longGaps: st.longGaps,
       });
     } catch {
       // el resumen nunca debe romper la salida
@@ -1976,8 +2078,17 @@ function newSessionStats(): {
   slowestSceneMs: number;
   hands: boolean;
   controllers: boolean;
+  hiddenMs: number;
+  hiddenCount: number;
+  hiddenSince: number | null;
+  skipGap: boolean;
+  longGaps: string[];
+  loadingScenes: number;
 } {
-  return { startedAt: 0, lastAt: 0, frames: 0, maxGapMs: 0, scenes: 0, tilesTotal: 0, tilesFailed: 0, slowestSceneMs: 0, hands: false, controllers: false };
+  return {
+    startedAt: 0, lastAt: 0, frames: 0, maxGapMs: 0, scenes: 0, tilesTotal: 0, tilesFailed: 0, slowestSceneMs: 0,
+    hands: false, controllers: false, hiddenMs: 0, hiddenCount: 0, hiddenSince: null, skipGap: false, longGaps: [], loadingScenes: 0,
+  };
 }
 
 function crossVec(a: Vec3, b: Vec3): Vec3 {
