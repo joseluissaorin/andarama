@@ -270,7 +270,11 @@ export class SceneMarkers {
       }
     } else if (style?.icon?.url != null) {
       const img = document.createElement("img");
-      img.src = style.icon.url;
+      // La publicación deja el icono como ruta relativa al tour
+      // (a/media/<id>.png): sin resolverla contra la base, el navegador la
+      // buscaba junto a la página (/t/a/media/…), daba 404 y solo se veía
+      // el círculo del fondo.
+      img.src = resolveUrl(this.callbacks.baseUrl, style.icon.url);
       img.alt = "";
       img.style.width = `${Math.round(size * 0.7)}px`;
       iconWrap.appendChild(img);

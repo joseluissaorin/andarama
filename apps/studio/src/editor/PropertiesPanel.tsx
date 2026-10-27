@@ -1240,14 +1240,16 @@ function HotspotProperties({ project: _project, scene, hotspot, canEdit }: {
       {activeTab === "style" && (
       <Section id="hotspot-style" defaultOpen title={t("style")}>
         <Field label={t("icon")}>
-          {/* El icono propio manda: si hay imagen elegida se enseña con su
-              miniatura; quitarla devuelve el catálogo */}
-          {style.icon?.url != null ? (
-            <div className="flex items-center gap-3 rounded-xl border border-[var(--anda-border)] bg-[var(--anda-surface-2)] p-2">
+          {/* El icono propio manda mientras está puesto y se enseña con su
+              miniatura; el catálogo sigue a la vista: elegir «Auto» o
+              cualquier icono lo sustituye. (Antes el catálogo desaparecía y
+              solo quedaba «Eliminar», y parecía que no había vuelta atrás.) */}
+          {style.icon?.url != null && (
+            <div className="mb-2 flex items-center gap-3 rounded-xl border border-[var(--anda-primary)] bg-[var(--anda-surface-2)] p-2">
               <img
                 src={mediaRefUrl(String(style.icon.url))}
                 alt=""
-                className="h-10 w-10 rounded-lg border border-[var(--anda-border)] bg-white object-contain"
+                className="h-10 w-10 rounded-lg border border-[var(--anda-border)] bg-[#9aa0aa] object-contain"
               />
               <span className="flex-1 text-[12.5px] text-[var(--anda-text-dim)]">{t("icon_custom_active")}</span>
               <Button size="sm" variant="ghost" disabled={!canEdit}
@@ -1255,55 +1257,52 @@ function HotspotProperties({ project: _project, scene, hotspot, canEdit }: {
                 {t("delete")}
               </Button>
             </div>
-          ) : (
-            <>
-              <Input
-                aria-label={t("icon_search")}
-                placeholder={t("icon_search")}
-                className="mb-2"
-                value={iconSearch}
-                onChange={(e) => setIconSearch(e.target.value)}
-              />
-              <div className="grid max-h-56 grid-cols-7 gap-1 overflow-y-auto pr-1">
-                <button
-                  type="button"
-                  title={t("icon_default")}
-                  aria-label={t("icon_default")}
-                  disabled={!canEdit}
-                  onClick={() => setStyle({ icon: { ...(style.icon ?? {}), name: undefined } })}
-                  className={`flex h-8 items-center justify-center rounded-lg border text-[10px] font-semibold ${
-                    style.icon?.name == null
-                      ? "border-[var(--anda-primary)] bg-[var(--anda-primary-soft)] text-[var(--anda-primary-ink)]"
-                      : "border-[var(--anda-border)] text-[var(--anda-text-dim)] hover:bg-[var(--anda-surface-2)]"
-                  }`}
-                >
-                  Auto
-                </button>
-                {iconosFiltrados.map(({ name, Icon }) => (
-                  <button
-                    key={name}
-                    type="button"
-                    title={name}
-                    aria-label={name}
-                    disabled={!canEdit}
-                    onClick={() => setStyle({ icon: { ...(style.icon ?? {}), name } })}
-                    className={`flex h-8 items-center justify-center rounded-lg border ${
-                      style.icon?.name === name
-                        ? "border-[var(--anda-primary)] bg-[var(--anda-primary-soft)] text-[var(--anda-primary-ink)]"
-                        : "border-[var(--anda-border)] text-[var(--anda-text-dim)] hover:bg-[var(--anda-surface-2)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </button>
-                ))}
-              </div>
-              {/* Un icono propio: una imagen de la biblioteca, que es de la
-                  organización y por tanto sirve para todos los tours */}
-              <Button size="sm" variant="outline" className="mt-2" disabled={!canEdit} onClick={() => setPickerField("icono:image")}>
-                <ImagePlus className="h-4 w-4" /> {t("icon_from_library")}
-              </Button>
-            </>
           )}
+          <Input
+            aria-label={t("icon_search")}
+            placeholder={t("icon_search")}
+            className="mb-2"
+            value={iconSearch}
+            onChange={(e) => setIconSearch(e.target.value)}
+          />
+          <div className="grid max-h-56 grid-cols-7 gap-1 overflow-y-auto pr-1">
+            <button
+              type="button"
+              title={t("icon_default")}
+              aria-label={t("icon_default")}
+              disabled={!canEdit}
+              onClick={() => setStyle({ icon: { ...(style.icon ?? {}), name: undefined, url: undefined } })}
+              className={`flex h-8 items-center justify-center rounded-lg border text-[10px] font-semibold ${
+                style.icon?.name == null && style.icon?.url == null
+                  ? "border-[var(--anda-primary)] bg-[var(--anda-primary-soft)] text-[var(--anda-primary-ink)]"
+                  : "border-[var(--anda-border)] text-[var(--anda-text-dim)] hover:bg-[var(--anda-surface-2)]"
+              }`}
+            >
+              Auto
+            </button>
+            {iconosFiltrados.map(({ name, Icon }) => (
+              <button
+                key={name}
+                type="button"
+                title={name}
+                aria-label={name}
+                disabled={!canEdit}
+                onClick={() => setStyle({ icon: { ...(style.icon ?? {}), name, url: undefined } })}
+                className={`flex h-8 items-center justify-center rounded-lg border ${
+                  style.icon?.url == null && style.icon?.name === name
+                    ? "border-[var(--anda-primary)] bg-[var(--anda-primary-soft)] text-[var(--anda-primary-ink)]"
+                    : "border-[var(--anda-border)] text-[var(--anda-text-dim)] hover:bg-[var(--anda-surface-2)]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            ))}
+          </div>
+          {/* Un icono propio: una imagen de la biblioteca, que es de la
+              organización y por tanto sirve para todos los tours */}
+          <Button size="sm" variant="outline" className="mt-2" disabled={!canEdit} onClick={() => setPickerField("icono:image")}>
+            <ImagePlus className="h-4 w-4" /> {t("icon_from_library")}
+          </Button>
         </Field>
         {/* Tamaño del botón: deslizador con muestra a escala real, porque el
             número solo no dice nada hasta que se ve sobre el panorama. */}
