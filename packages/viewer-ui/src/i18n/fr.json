@@ -113,6 +113,8 @@
   "video_sound_on": "Activer le son",
   "pdf_scroll_up": "Défiler vers le haut",
   "pdf_scroll_down": "Défiler vers le bas",
+  "pdf_read_text": "Lire en grands caractères",
+  "pdf_read_page": "Voir la page originale",
   "compare_hint": "Pointe et maintiens pour déplacer le séparateur",
   "vr_needs_https": "Le mode VR nécessite une connexion sécurisée (HTTPS).",
   "vr_open_new_tab": "La réalité virtuelle n'est pas autorisée sur cette page : la visite virtuelle s'ouvre dans un nouvel onglet.",

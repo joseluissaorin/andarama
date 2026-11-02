@@ -113,6 +113,8 @@
   "video_sound_on": "Slå lyden til",
   "pdf_scroll_up": "Rul op",
   "pdf_scroll_down": "Rul ned",
+  "pdf_read_text": "Læs som stor tekst",
+  "pdf_read_page": "Se den originale side",
   "compare_hint": "Peg og hold nede for at flytte skillelinjen",
   "vr_needs_https": "VR-tilstand kræver en sikker forbindelse (HTTPS).",
   "vr_open_new_tab": "Virtual reality er ikke tilladt på denne side: rundvisningen åbner i en ny fane.",

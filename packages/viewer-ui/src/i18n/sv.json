@@ -113,6 +113,8 @@
   "video_sound_on": "Slå på ljudet",
   "pdf_scroll_up": "Rulla uppåt",
   "pdf_scroll_down": "Rulla nedåt",
+  "pdf_read_text": "Läs som stor text",
+  "pdf_read_page": "Visa originalsidan",
   "compare_hint": "Peka och håll nere för att flytta delaren",
   "vr_needs_https": "VR-läget kräver en säker anslutning (HTTPS).",
   "vr_open_new_tab": "Virtuell verklighet tillåts inte på den här sidan: rundturen öppnas i en ny flik.",

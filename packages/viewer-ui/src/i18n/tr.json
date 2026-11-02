@@ -113,6 +113,8 @@
   "video_sound_on": "Sesi aç",
   "pdf_scroll_up": "Yukarı kaydır",
   "pdf_scroll_down": "Aşağı kaydır",
+  "pdf_read_text": "Büyük metin olarak oku",
+  "pdf_read_page": "Orijinal sayfayı gör",
   "compare_hint": "Ayırıcıyı taşımak için işaret et ve basılı tut",
   "vr_needs_https": "VR modu güvenli bir bağlantı (HTTPS) gerektirir.",
   "vr_open_new_tab": "Bu sayfada sanal gerçekliğe izin verilmiyor: tur yeni bir sekmede açılıyor.",

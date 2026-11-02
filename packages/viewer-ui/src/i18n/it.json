@@ -113,6 +113,8 @@
   "video_sound_on": "Attiva l'audio",
   "pdf_scroll_up": "Scorri in alto",
   "pdf_scroll_down": "Scorri in basso",
+  "pdf_read_text": "Leggi come testo grande",
+  "pdf_read_page": "Vedi la pagina originale",
   "compare_hint": "Punta e tieni premuto per spostare il divisore",
   "vr_needs_https": "La modalità VR richiede una connessione sicura (HTTPS).",
   "vr_open_new_tab": "La realtà virtuale non è consentita all'interno di questa pagina: il tour si apre in una nuova scheda.",

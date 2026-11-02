@@ -113,6 +113,8 @@
   "video_sound_on": "Geluid aanzetten",
   "pdf_scroll_up": "Omhoog scrollen",
   "pdf_scroll_down": "Omlaag scrollen",
+  "pdf_read_text": "Lezen als grote tekst",
+  "pdf_read_page": "Originele pagina bekijken",
   "compare_hint": "Richt en houd vast om de scheidingslijn te bewegen",
   "vr_needs_https": "De VR-modus heeft een beveiligde verbinding (HTTPS) nodig.",
   "vr_open_new_tab": "Virtual reality is niet toegestaan op deze pagina: de tour opent in een nieuw tabblad.",

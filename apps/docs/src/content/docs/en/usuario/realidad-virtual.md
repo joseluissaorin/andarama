@@ -70,9 +70,10 @@ like this:
 | Quiz | Tappable options, answer check and explanation; the score counts exactly as outside VR |
 | Comparison | Divider you drag with a pinch |
 | Link, action (variables), polygon | Run their action directly (variable change, zone activation) |
-| PDF, web, form, embedded video, 3D model | Show a card with the title and address, plus an **Open after VR** button: when the session ends, the viewer opens that content in a tab |
+| PDF | Shown inside the headset, with buttons to scroll and turn pages. The **Aa** button turns the page into large text, far easier to read, and **PDF** brings back the original look. Scanned documents have no text: they are only shown as pages |
+| Web, form, embedded video, 3D model | Show a card with the title and address, plus an **Open after VR** button: when the session ends, the viewer opens that content in a tab |
 
-The last four are kept out of the headset on purpose: a PDF, a form with
+These last ones are kept out of the headset on purpose: a form with
 Turnstile or a YouTube `iframe` cannot be composited into an immersive session
 without degrading the experience and breaking the browser's isolation. Instead
 of pretending they work, the viewer parks them and opens them when you exit.

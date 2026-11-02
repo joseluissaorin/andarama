@@ -410,6 +410,34 @@ describe("Meta Quest: PDF y vídeos de YouTube dentro de las gafas (7-10-2026)",
     expect(i.openHotspot).toBeNull();
   });
 
+  it("el PDF se puede leer como texto, y un escaneado se queda en la página", async () => {
+    const pdf = hotspot("doc", "pdf", { hotspot: { id: "doc", type: "pdf", yaw: 0, pitch: 0, url: "m/folleto.pdf" } as unknown as Hotspot });
+    const m = montar([pdf]);
+    const i = m.vr as unknown as ConPanel & { pdfView(): { text: string[] | null } | null; panelState: { pdfText: boolean } };
+    const { doc } = documento(2);
+    const pedidas: number[] = [];
+    doc.pageText = async (n: number) => {
+      pedidas.push(n);
+      return n === 1 ? ["Primer párrafo.", "Segundo párrafo."] : [];
+    };
+    (m.vr as unknown as { callbacks: VrCallbacks }).callbacks.loadPdf = async () => doc;
+    i.activateHotspot(pdf);
+    await vaciarMicrotareas();
+    expect(i.pdfView()?.text).toEqual(["Primer párrafo.", "Segundo párrafo."]);
+    i.activateZone({ id: "scroll-down" }, 0);
+    i.activateZone({ id: "pdf-mode" }, 0);
+    expect(i.panelState).toMatchObject({ pdfText: true, scroll: 0 });
+    // Pasar de página conserva el modo; la página sin texto se queda sin párrafos
+    i.activateZone({ id: "next" }, 0);
+    await vaciarMicrotareas();
+    expect(i.panelState.pdfText).toBe(true);
+    expect(i.pdfView()?.text).toEqual([]);
+    // Lo ya extraído no se vuelve a pedir
+    i.activateZone({ id: "prev" }, 0);
+    await vaciarMicrotareas();
+    expect(pedidas).toEqual([1, 2]);
+  });
+
   it("si el PDF no se puede abrir, el panel lo dice y ofrece verlo fuera", async () => {
     const pdf = hotspot("doc", "pdf", { hotspot: { id: "doc", type: "pdf", yaw: 0, pitch: 0, url: "x.pdf" } as unknown as Hotspot });
     const m = montar([pdf]);

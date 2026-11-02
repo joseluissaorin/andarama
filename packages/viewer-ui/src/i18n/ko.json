@@ -113,6 +113,8 @@
   "video_sound_on": "소리 켜기",
   "pdf_scroll_up": "위로 스크롤",
   "pdf_scroll_down": "아래로 스크롤",
+  "pdf_read_text": "큰 텍스트로 읽기",
+  "pdf_read_page": "원본 페이지 보기",
   "compare_hint": "디바이더를 움직이려면 가리킨 채 길게 누르세요",
   "vr_needs_https": "VR 모드에는 보안 연결(HTTPS)이 필요합니다.",
   "vr_open_new_tab": "이 페이지에서는 가상 현실이 허용되지 않아 새 탭에서 투어가 열립니다.",

@@ -17,6 +17,7 @@ import type {
 } from "@andarama/schema";
 import { isQuizAnswerCorrect, quizQuestionPoints, quizQuestions } from "@andarama/schema";
 import { resolveUrl, TourViewer, type VrPdfDocument } from "@andarama/viewer";
+import { reflowPdfText } from "./pdf-text.js";
 import { el, trapFocus } from "./dom.js";
 import { renderMarkdown } from "./markdown.js";
 import { createIconSvg, LABEL_EXPAND_EVENT, type LabelExpandDetail } from "@andarama/viewer";
@@ -580,9 +581,13 @@ function pdfPanel(hs: PdfHotspot, ctx: PanelContext): PanelContent {
   };
 }
 
-/** Abre un PDF con pdf.js (chunk y worker de carga perezosa). */
+/**
+ * Abre un PDF con pdf.js (chunk y worker de carga perezosa). Va la versión
+ * «legacy» porque hay Quest con Chrome 118, que aún no tiene las API modernas
+ * que usa la normal (`Promise.withResolvers`).
+ */
 async function openPdf(url: string): Promise<any> {
-  const pdfjs: any = await import(/* @vite-ignore */ "pdfjs-dist" as string);
+  const pdfjs: any = await import(/* @vite-ignore */ "pdfjs-dist/legacy/build/pdf.mjs" as string);
   if (pdfjs.GlobalWorkerOptions != null) {
     try {
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("./pdf.worker.min.mjs", import.meta.url).toString();
@@ -612,9 +617,20 @@ export async function openPdfForVr(url: string): Promise<VrPdfDocument> {
       // Fondo blanco: las páginas sin fondo saldrían transparentes en el panel
       g.fillStyle = "#fff";
       g.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: g, viewport }).promise;
+      // Con la intención por defecto, pdf.js avanza con el requestAnimationFrame
+      // de la ventana, que en las Quest no corre durante la sesión inmersiva: la
+      // página se quedaría en «Cargando» para siempre. Con `print` no lo usa, y el
+      // setTimeout deja respirar a los fotogramas de las gafas entre tramo y tramo.
+      const task = page.render({ canvasContext: g, viewport, intent: "print" });
+      task.onContinue = (seguir: () => void) => void setTimeout(seguir, 0);
+      await task.promise;
       page.cleanup?.();
       return canvas;
+    },
+    async pageText(pageNumber: number): Promise<string[]> {
+      const page = await doc.getPage(pageNumber);
+      const content = await page.getTextContent();
+      return reflowPdfText(content.items);
     },
     destroy: () => void doc.destroy?.(),
   };

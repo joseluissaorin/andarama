@@ -113,6 +113,8 @@
   "video_sound_on": "I-on ang tunog",
   "pdf_scroll_up": "I-scroll pataas",
   "pdf_scroll_down": "I-scroll pababa",
+  "pdf_read_text": "Basahin bilang malaking teksto",
+  "pdf_read_page": "Tingnan ang orihinal na pahina",
   "compare_hint": "Ituro at hawakan upang galawin ang divider",
   "vr_needs_https": "Kailangan ng VR mode ng ligtas na koneksyon (HTTPS).",
   "vr_open_new_tab": "Hindi pinapayagan ang virtual reality sa loob ng pahinang ito: magbubukas ang tour sa isang bagong tab.",

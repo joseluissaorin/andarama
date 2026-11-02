@@ -4,6 +4,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Instituciones y PDF en las gafas
+
+- **Acceso institucional.** `INSTITUTION_EMAIL_DOMAINS` da todas las funciones, sin pagar, a las cuentas de esos dominios de correo.
+- **Los PDF se abren en las Meta Quest.** Se quedaban en «Cargando» para siempre: pdf.js avanzaba con el `requestAnimationFrame` de la ventana, que no corre durante la sesión inmersiva. Ahora dibujan, con la versión «legacy» de pdf.js para las Quest con Chrome 118, y si algo falla el panel lo dice y el fallo llega a la analítica.
+- **Leer un PDF como texto en VR.** El botón **Aa** pasa la página a texto grande, con los párrafos recompuestos.
+
 ### Edición en grupo en directo
 
 - **Varias personas editan el mismo recorrido a la vez.** La cabecera del Studio muestra quién está (iniciales y color) y dónde; en el panorama se ve dónde mira y apunta cada uno; los cambios de los demás (escenas, puntos, pasos, orden, ajustes, título, comentarios, traducciones y publicación) llegan sin recargar.

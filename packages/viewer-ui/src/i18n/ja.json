@@ -113,6 +113,8 @@
   "video_sound_on": "音声をオンにする",
   "pdf_scroll_up": "上へスクロール",
   "pdf_scroll_down": "下へスクロール",
+  "pdf_read_text": "大きな文字で読む",
+  "pdf_read_page": "元のページを見る",
   "compare_hint": "ポイントして長押しで仕切りを動かす",
   "vr_needs_https": "VRモードには安全な接続（HTTPS）が必要です。",
   "vr_open_new_tab": "このページ内ではVRが許可されていないため、バーチャルツアーを新しいタブで開きます。",

@@ -80,9 +80,10 @@ visitante, y se comporta así:
 | Quiz | Opciones pulsables, comprobación y respuesta razonada; la puntuación cuenta igual que fuera de VR |
 | Comparador | Divisor arrastrable con la pinza |
 | Enlace, acción (variables), polígono | Ejecutan su acción directamente (cambio de variable, activación de la zona) |
-| PDF, web, formulario, vídeo embebido, modelo 3D | Muestran una tarjeta con el título y la dirección, y un botón **Abrir al salir de VR**: al terminar la sesión el visor abre ese contenido en una pestaña |
+| PDF | Se ve dentro de las gafas, con botones para subir, bajar y cambiar de página. El botón **Aa** pasa la página a texto grande, mucho más cómodo de leer, y **PDF** la devuelve a su aspecto original. Los documentos escaneados no tienen texto: solo se ven como página |
+| Web, formulario, vídeo embebido, modelo 3D | Muestran una tarjeta con el título y la dirección, y un botón **Abrir al salir de VR**: al terminar la sesión el visor abre ese contenido en una pestaña |
 
-Los cuatro últimos no se meten dentro de las gafas a propósito: un PDF, un
+Estos últimos no se meten dentro de las gafas a propósito: un
 formulario con Turnstile o un `iframe` de YouTube no se pueden componer dentro
 de una sesión inmersiva sin degradar la experiencia y sin romper el aislamiento
 del navegador. En vez de fingir que funcionan, el visor los aparca y los abre al

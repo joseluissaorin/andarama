@@ -62,7 +62,7 @@ await build({
 const leafletCss = require.resolve("leaflet/dist/leaflet.css");
 await copyFile(leafletCss, join(outdir, "leaflet.css"));
 try {
-  const pdfWorker = require.resolve("pdfjs-dist/build/pdf.worker.min.mjs");
+  const pdfWorker = require.resolve("pdfjs-dist/legacy/build/pdf.worker.min.mjs");
   await copyFile(pdfWorker, join(outdir, "pdf.worker.min.mjs"));
 } catch {
   console.warn("pdfjs-dist worker no encontrado; el visor PDF usara el fallback nativo");

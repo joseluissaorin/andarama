@@ -113,6 +113,8 @@
   "video_sound_on": "Slå på lyden",
   "pdf_scroll_up": "Rull opp",
   "pdf_scroll_down": "Rull ned",
+  "pdf_read_text": "Les som stor tekst",
+  "pdf_read_page": "Se originalsiden",
   "compare_hint": "Pek og hold for å flytte delelinjen",
   "vr_needs_https": "VR-modus krever en sikker tilkobling (HTTPS).",
   "vr_open_new_tab": "Virtuell virkelighet er ikke tillatt på denne siden: omvisningen åpnes i en ny fane.",

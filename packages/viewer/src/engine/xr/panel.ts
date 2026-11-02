@@ -44,10 +44,12 @@ export interface PanelState {
   compare: number;
   /** Desplazamiento vertical del texto largo. */
   scroll: number;
+  /** El PDF se lee como texto grande en vez de como página. */
+  pdfText: boolean;
 }
 
 export function newPanelState(): PanelState {
-  return { index: 0, selected: new Set(), answered: false, correct: false, quizResults: new Map(), quizTries: new Map(), wrongHint: false, compare: 0.5, scroll: 0 };
+  return { index: 0, selected: new Set(), answered: false, correct: false, quizResults: new Map(), quizTries: new Map(), wrongHint: false, compare: 0.5, scroll: 0, pdfText: false };
 }
 
 /** Documento PDF abierto con pdf.js, tal como lo necesita el panel inmersivo. */
@@ -55,6 +57,8 @@ export interface VrPdfDocument {
   numPages: number;
   /** Dibuja la página (1…numPages) en un lienzo de `width` píxeles de ancho. */
   renderPage(pageNumber: number, width: number): Promise<HTMLCanvasElement>;
+  /** Párrafos de la página (1…numPages); vacío si es una imagen escaneada. */
+  pageText?(pageNumber: number): Promise<string[]>;
   destroy?(): void;
 }
 
@@ -66,6 +70,8 @@ export interface PanelPdfView {
   /** Índice de la página (desde 0). */
   index: number;
   total: number;
+  /** Párrafos de la página actual (null mientras se extraen; vacío si no tiene texto). */
+  text: string[] | null;
 }
 
 /** Hueco del vídeo dentro del panel (px del lienzo): el motor pone ahí su textura. */
@@ -82,6 +88,11 @@ export const PDF_PAGE_WIDTH = PDF_RECT.w;
 
 /** Píxeles que avanza el PDF por cada unidad de `scroll` (un toque son 3). */
 const PDF_SCROLL_PX = 60;
+
+/** Letra del modo texto: en las gafas se lee sin esfuerzo; una página A4 entera, no. */
+const PDF_TEXT_FONT = "400 36px system-ui, sans-serif";
+const PDF_TEXT_LINE = 52;
+const PDF_TEXT_PARAGRAPH = 22;
 
 export interface PanelContext {
   /** Resuelve un texto localizado del tour. */
@@ -423,7 +434,10 @@ function drawPdfPage(ctx: CanvasRenderingContext2D, zones: PanelZone[], view: Pa
   ctx.fillRect(area.x, area.y, area.w, area.h);
   const page = view.page;
   let maxScroll = 0;
-  if (view.status === "loading" || page == null || page.width === 0) {
+  const hasText = view.text != null && view.text.length > 0;
+  if (state.pdfText && hasText) {
+    maxScroll = drawPdfText(ctx, view.text!, area, state);
+  } else if (view.status === "loading" || page == null || page.width === 0) {
     drawContain(ctx, null, area, api.t("loading"));
   } else {
     const k = area.w / page.width;
@@ -446,6 +460,12 @@ function drawPdfPage(ctx: CanvasRenderingContext2D, zones: PanelZone[], view: Pa
   drawButton(ctx, bx, area.y + area.h - 120, 80, 120, "▼", canDown);
   zones.push({ id: "scroll-up", x: bx / PANEL_WIDTH, y: area.y / PANEL_HEIGHT, w: 80 / PANEL_WIDTH, h: 120 / PANEL_HEIGHT, label: api.t("pdf_scroll_up") });
   zones.push({ id: "scroll-down", x: bx / PANEL_WIDTH, y: (area.y + area.h - 120) / PANEL_HEIGHT, w: 80 / PANEL_WIDTH, h: 120 / PANEL_HEIGHT, label: api.t("pdf_scroll_down") });
+  // Página o texto (un escaneado no tiene texto que leer)
+  if (hasText) {
+    const my = area.y + (area.h - 120) / 2;
+    drawButton(ctx, bx, my, 80, 120, state.pdfText ? "PDF" : "Aa", true);
+    zones.push({ id: "pdf-mode", x: bx / PANEL_WIDTH, y: my / PANEL_HEIGHT, w: 80 / PANEL_WIDTH, h: 120 / PANEL_HEIGHT, label: api.t(state.pdfText ? "pdf_read_page" : "pdf_read_text") });
+  }
   // Página
   if (view.total > 0) {
     ctx.fillStyle = FG_DIM;
@@ -455,6 +475,37 @@ function drawPdfPage(ctx: CanvasRenderingContext2D, zones: PanelZone[], view: Pa
     ctx.fillText(api.t("pdf_page", { page: view.index + 1, total: view.total }), PANEL_WIDTH / 2, PANEL_HEIGHT - 78);
   }
   addPrevNext(ctx, zones, api, { prev: view.index > 0, next: view.index < view.total - 1 });
+}
+
+/** La página como texto grande, con el mismo desplazamiento. Devuelve el máximo en píxeles. */
+function drawPdfText(ctx: CanvasRenderingContext2D, paragraphs: string[], area: { x: number; y: number; w: number; h: number }, state: PanelState): number {
+  const pad = 36;
+  ctx.fillStyle = BG_SOFT;
+  ctx.fillRect(area.x, area.y, area.w, area.h);
+  ctx.font = PDF_TEXT_FONT;
+  const lines: { text: string; gap: number }[] = [];
+  for (const paragraph of paragraphs) {
+    const wrapped = wrapText(ctx, paragraph, area.w - pad * 2);
+    wrapped.forEach((text, i) => lines.push({ text, gap: i === wrapped.length - 1 ? PDF_TEXT_PARAGRAPH : 0 }));
+  }
+  const fullH = lines.reduce((sum, l) => sum + PDF_TEXT_LINE + l.gap, pad * 2);
+  const maxScroll = Math.max(0, fullH - area.h);
+  const offset = Math.max(0, Math.min(maxScroll, state.scroll * PDF_SCROLL_PX));
+  state.scroll = offset / PDF_SCROLL_PX;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(area.x, area.y, area.w, area.h);
+  ctx.clip();
+  ctx.fillStyle = FG;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  let y = area.y + pad - offset;
+  for (const line of lines) {
+    if (y + PDF_TEXT_LINE > area.y && y < area.y + area.h) ctx.fillText(line.text, area.x + pad, y);
+    y += PDF_TEXT_LINE + line.gap;
+  }
+  ctx.restore();
+  return maxScroll;
 }
 
 /** Botones de la ficha de lo que no se ve dentro de VR. */

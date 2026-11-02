@@ -113,6 +113,8 @@
   "video_sound_on": "Ton einschalten",
   "pdf_scroll_up": "Nach oben scrollen",
   "pdf_scroll_down": "Nach unten scrollen",
+  "pdf_read_text": "Als großen Text lesen",
+  "pdf_read_page": "Originalseite ansehen",
   "compare_hint": "Zeigen und halten, um die Trennlinie zu bewegen",
   "vr_needs_https": "Der VR-Modus benötigt eine sichere Verbindung (HTTPS).",
   "vr_open_new_tab": "Virtual Reality ist auf dieser Seite nicht erlaubt: Die Tour öffnet sich in einem neuen Tab.",

@@ -113,6 +113,8 @@
   "video_sound_on": "Activează sunetul",
   "pdf_scroll_up": "Derulează în sus",
   "pdf_scroll_down": "Derulează în jos",
+  "pdf_read_text": "Citește ca text mărit",
+  "pdf_read_page": "Vezi pagina originală",
   "compare_hint": "Îndreaptă și ține apăsat pentru a muta separatorul",
   "vr_needs_https": "Modul VR are nevoie de o conexiune securizată (HTTPS).",
   "vr_open_new_tab": "Realitatea virtuală nu este permisă în această pagină: turul se deschide într-o filă nouă.",

@@ -113,6 +113,8 @@
   "video_sound_on": "Zapnúť zvuk",
   "pdf_scroll_up": "Posunúť nahor",
   "pdf_scroll_down": "Posunúť nadol",
+  "pdf_read_text": "Čítať ako veľký text",
+  "pdf_read_page": "Zobraziť pôvodnú stránku",
   "compare_hint": "Zamiest a podrž pre posun deliacej čiary",
   "vr_needs_https": "Režim VR vyžaduje zabezpečené pripojenie (HTTPS).",
   "vr_open_new_tab": "Virtuálna realita nie je na tejto stránke povolená: prehliadka sa otvorí na novej karte.",

@@ -113,6 +113,8 @@
   "video_sound_on": "Turn the sound on",
   "pdf_scroll_up": "Scroll up",
   "pdf_scroll_down": "Scroll down",
+  "pdf_read_text": "Read as large text",
+  "pdf_read_page": "See the original page",
   "compare_hint": "Point and hold to move the divider",
   "vr_needs_https": "VR mode needs a secure connection (HTTPS).",
   "vr_open_new_tab": "Virtual reality isn't allowed inside this page, so the tour opens in a new tab.",

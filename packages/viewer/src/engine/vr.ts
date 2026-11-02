@@ -227,6 +227,26 @@ export interface VrCallbacks {
 const HOTSPOT_RADIUS = 6;
 const HOTSPOT_SIZE = 0.85;
 const HOTSPOT_HIT_RADIUS = 0.55;
+/** Si pdf.js no contesta, el panel lo dice y ofrece verlo fuera: nunca «Cargando» para siempre. */
+const PDF_LOAD_TIMEOUT_MS = 60_000;
+const PDF_PAGE_TIMEOUT_MS = 30_000;
+
+function conPlazo<T>(promesa: Promise<T>, ms: number, que: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const reloj = setTimeout(() => reject(new Error(`Sin respuesta a los ${ms / 1000} s al ${que}`)), ms);
+    promesa.then(
+      (valor) => {
+        clearTimeout(reloj);
+        resolve(valor);
+      },
+      (error: unknown) => {
+        clearTimeout(reloj);
+        reject(error);
+      },
+    );
+  });
+}
+
 const PANEL_DISTANCE = 1.6;
 const PANEL_WIDTH_M = 1.6;
 const PANEL_HEIGHT_M = (PANEL_WIDTH_M * PANEL_HEIGHT) / PANEL_WIDTH;
@@ -339,6 +359,8 @@ export class VRManager {
     doc: VrPdfDocument | null;
     pages: Map<number, HTMLCanvasElement>;
     rendering: number | null;
+    /** Párrafos de cada página ya extraída (para leerla como texto). */
+    texts: Map<number, string[]>;
   } | null = null;
 
   // Estado de punteros
@@ -1160,6 +1182,10 @@ export class VRManager {
         this.panelState.index = Math.min(Math.max(0, items.length - 1), this.panelState.index + 1);
         break;
       }
+      case "pdf-mode":
+        this.panelState.pdfText = !this.panelState.pdfText;
+        this.panelState.scroll = 0;
+        break;
       case "scroll-up":
         this.panelState.scroll = Math.max(0, this.panelState.scroll - 3);
         break;
@@ -1226,6 +1252,7 @@ export class VRManager {
   private turnPdfPage(): void {
     this.panelState.scroll = 0;
     this.ensurePdfPage();
+    this.ensurePdfText();
   }
 
   /** Pregunta que enseña ahora el panel de quiz (la única, en la forma heredada). */
@@ -1351,10 +1378,9 @@ export class VRManager {
 
   private openPdf(url: string): void {
     const token = {};
-    const state: NonNullable<VRManager["pdf"]> = { token, status: "loading", doc: null, pages: new Map(), rendering: null };
+    const state: NonNullable<VRManager["pdf"]> = { token, status: "loading", doc: null, pages: new Map(), rendering: null, texts: new Map() };
     this.pdf = state;
-    this.callbacks
-      .loadPdf!(url)
+    conPlazo(this.callbacks.loadPdf!(url), PDF_LOAD_TIMEOUT_MS, "abrir el PDF")
       .then((doc) => {
         if (this.pdf?.token !== token) {
           doc.destroy?.();
@@ -1364,9 +1390,11 @@ export class VRManager {
         state.status = doc.numPages > 0 ? "ready" : "error";
         this.panelDirty = true;
         this.ensurePdfPage();
+        this.ensurePdfText();
       })
       .catch((error: unknown) => {
         console.warn("[andarama] no se pudo abrir el PDF en VR", error);
+        this.diagnose("pdf", error);
         if (this.pdf?.token !== token) return;
         state.status = "error";
         this.panelDirty = true;
@@ -1386,8 +1414,7 @@ export class VRManager {
     if (page == null) return;
     pdf.rendering = page;
     const token = pdf.token;
-    pdf.doc
-      .renderPage(page + 1, PDF_PAGE_WIDTH)
+    conPlazo(pdf.doc.renderPage(page + 1, PDF_PAGE_WIDTH), PDF_PAGE_TIMEOUT_MS, "dibujar la página del PDF")
       .then((canvas) => {
         if (this.pdf?.token !== token) return;
         pdf.pages.set(page, canvas);
@@ -1398,6 +1425,7 @@ export class VRManager {
       })
       .catch((error: unknown) => {
         console.warn("[andarama] no se pudo dibujar la página del PDF", error);
+        this.diagnose("pdf_page", error);
         if (this.pdf?.token === token && !pdf.pages.has(page)) {
           pdf.status = "error";
           this.panelDirty = true;
@@ -1410,12 +1438,34 @@ export class VRManager {
       });
   }
 
+  /** Extrae el texto de la página actual, que decide si se puede leer como texto. */
+  private ensurePdfText(): void {
+    const pdf = this.pdf;
+    if (pdf?.doc?.pageText == null) return;
+    const page = Math.min(this.panelState.index, pdf.doc.numPages - 1);
+    if (pdf.texts.has(page)) return;
+    // Mientras llega, vacío: así no se pide dos veces
+    pdf.texts.set(page, []);
+    const token = pdf.token;
+    pdf.doc
+      .pageText(page + 1)
+      .then((paragraphs) => {
+        if (this.pdf?.token !== token) return;
+        pdf.texts.set(page, paragraphs);
+        this.panelDirty = true;
+      })
+      .catch((error: unknown) => {
+        // Sin texto se sigue viendo la página
+        console.warn("[andarama] no se pudo extraer el texto del PDF", error);
+      });
+  }
+
   private pdfView(): PanelPdfView | null {
     const pdf = this.pdf;
     if (pdf == null) return null;
     const total = pdf.doc?.numPages ?? 0;
     const index = Math.min(this.panelState.index, Math.max(0, total - 1));
-    return { status: pdf.status, page: pdf.pages.get(index) ?? null, index, total };
+    return { status: pdf.status, page: pdf.pages.get(index) ?? null, index, total, text: pdf.texts.get(index) ?? null };
   }
 
   private closePanel(): void {
