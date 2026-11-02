@@ -5,7 +5,7 @@ import { requireAuth } from "../lib/session.js";
 import { notFound } from "../lib/errors.js";
 import { redeemCoupon } from "../lib/coupons.js";
 import { audit } from "../lib/helpers.js";
-import { PLANS, TRIAL_DAYS, TRIAL_PLAN, effectivePlan, planCapabilities, planName, quotaForPlan } from "../lib/plans.js";
+import { PLANS, TRIAL_DAYS, TRIAL_PLAN, planCapabilities, planName, quotaForPlan, userPlan } from "../lib/plans.js";
 
 /**
  * Planes y facturación de la instancia alojada.
@@ -38,7 +38,7 @@ export function billingRoutes(): Hono<AppEnv> {
   r.get("/me", (c) => {
     const auth = requireAuth(c);
     const hosted = c.get("config").clerk != null;
-    const plan = hosted ? effectivePlan(auth.user) : null;
+    const plan = hosted ? userPlan(auth.user, c.get("config").institutionDomains) : null;
     const trialEndsAt = hosted ? (auth.user.trialEndsAt ?? null) : null;
     return c.json({
       mode: hosted ? "clerk" : "local",

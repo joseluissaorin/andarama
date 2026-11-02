@@ -30,7 +30,7 @@ import { galleryApiRoutes, galleryPageRoutes } from "./routes/gallery.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { collabRoutes } from "./routes/collab.js";
 import { createClerkVerifier, type ClerkVerifier } from "./lib/clerk.js";
-import { effectivePlan, planCapabilities, planName } from "./lib/plans.js";
+import { planCapabilities, planName, userPlan } from "./lib/plans.js";
 import { attributionSchema, hasAttribution } from "./lib/attribution.js";
 import { openApiSpec } from "./openapi.js";
 
@@ -213,7 +213,7 @@ export function createApp(opts: CreateAppOptions): Hono<AppEnv> {
         if (c.get("config").clerk == null) {
           return { mode: "local" as const, plan: null, planName: null, capabilities: null, trialEndsAt: null, attributionPending: false };
         }
-        const plan = effectivePlan(auth.user);
+        const plan = userPlan(auth.user, c.get("config").institutionDomains);
         return {
           mode: "clerk" as const,
           plan,

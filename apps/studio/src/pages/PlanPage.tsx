@@ -108,7 +108,8 @@ function PlanPageClerk(): React.ReactNode {
               )}
             </div>
             {data.instanceAdmin && <p className="text-[13px] text-[var(--anda-text-dim)]">{t("plan_admin_note")}</p>}
-            {data.planOverride != null && <p className="text-[13px] text-[var(--anda-text-dim)]">{t("plan_override_note")}</p>}
+            {data.plan === "institucion" && <p className="text-[13px] text-[var(--anda-text-dim)]">{t("plan_institution_note")}</p>}
+            {data.plan !== "institucion" && data.planOverride != null && <p className="text-[13px] text-[var(--anda-text-dim)]">{t("plan_override_note")}</p>}
             {data.plan == null && !data.instanceAdmin && !pruebaCaducada && <p className="text-[13.5px]">{t("plan_none_hint")}</p>}
             {data.planFromClerk != null && (
               <Button variant="outline" size="sm" onClick={() => getClerk()?.openUserProfile()}>
@@ -133,17 +134,22 @@ function PlanPageClerk(): React.ReactNode {
         )}
       </section>
 
-      {elegido != null && data != null && data.plan !== elegido && !data.instanceAdmin && <ChosenPlanCard slug={elegido} />}
+      {elegido != null && data != null && data.plan !== elegido && data.plan !== "institucion" && !data.instanceAdmin && <ChosenPlanCard slug={elegido} />}
 
-      <CouponBox />
+      {/* A quien entra por su institución no hay nada que ofrecerle */}
+      {data?.plan !== "institucion" && (
+        <>
+          <CouponBox />
 
-      <section id="planes" className="anda-bloque p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold">
-          <Sparkles className="h-4 w-4" /> andarama.com
-        </h2>
-        <PricingTable for="user" newSubscriptionRedirectUrl={`${studioPrefix()}/plan`} />
-        <p className="mt-4 text-[12.5px] text-[var(--anda-text-dim)]">{t("plan_currency_note")}</p>
-      </section>
+          <section id="planes" className="anda-bloque p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold">
+              <Sparkles className="h-4 w-4" /> andarama.com
+            </h2>
+            <PricingTable for="user" newSubscriptionRedirectUrl={`${studioPrefix()}/plan`} />
+            <p className="mt-4 text-[12.5px] text-[var(--anda-text-dim)]">{t("plan_currency_note")}</p>
+          </section>
+        </>
+      )}
 
       <SelfHostCard />
 

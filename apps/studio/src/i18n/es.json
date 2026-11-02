@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "El dominio propio va con los planes Excursión, Formación y De por vida.",
   "plan_admin_note": "Administras esta instancia: tu cuota la fija la organización, no un plan.",
   "plan_override_note": "Plan concedido a mano por el administrador.",
+  "plan_institution_note": "Tu institución tiene acceso a todas las funciones: no tienes que pagar nada.",
   "plan_fair_use": "Todos los planes son de proyectos limitados y con una política de uso razonable: si el uso deja de ser el de una persona o un equipo pequeño, hablamos antes de cortar nada.",
   "plan_self_host": "El plan gratuito es montártelo en casa",
   "plan_self_host_hint": "Docker y SQLite en un servidor propio, o la capa gratuita de Cloudflare. Sin cuotas de plan.",

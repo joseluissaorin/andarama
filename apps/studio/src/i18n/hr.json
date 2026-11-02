@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Vlastita domena dolazi s planovima Excursión, Formación i De por vida.",
   "plan_admin_note": "Upravljaš ovom instancom: kvotu određuje organizacija, a ne plan.",
   "plan_override_note": "Plan je ručno dodijelio administrator.",
+  "plan_institution_note": "Tvoja institucija ima pristup svim značajkama: ne moraš ništa platiti.",
   "plan_fair_use": "Svi planovi imaju ograničen broj projekata i politiku razumne uporabe: ako uporaba više ne liči na jednu osobu ili mali tim, razgovarat ćemo prije nego što išta ograničimo.",
   "plan_self_host": "Besplatni plan je vlastiti hosting",
   "plan_self_host_hint": "Docker i SQLite na vlastitom poslužitelju ili besplatna razina usluge Cloudflare. Bez kvota plana.",

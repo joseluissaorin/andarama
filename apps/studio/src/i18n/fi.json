@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Oma verkkotunnus sisältyy Excursión-, Formación- ja De por vida -tilauksiin.",
   "plan_admin_note": "Hallinnoit tätä instanssia: kiintiösi määrää organisaatio, ei paketti.",
   "plan_override_note": "Ylläpitäjä on myöntänyt paketin käsin.",
+  "plan_institution_note": "Instituutiollasi on pääsy kaikkiin ominaisuuksiin: sinun ei tarvitse maksaa mitään.",
   "plan_fair_use": "Kaikissa paketeissa on rajattu määrä projekteja ja kohtuukäytön käytäntö: jos käyttö ei enää vastaa yhden henkilön tai pienen tiimin käyttöä, keskustellaan ensin ennen kuin mitään katkaistaan.",
   "plan_self_host": "Ilmainen paketti on se, että pystytät sen itse",
   "plan_self_host_hint": "Docker ja SQLite omalla palvelimella tai Cloudflaren ilmainen taso. Ei pakettikiintiöitä.",

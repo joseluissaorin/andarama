@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { media, orgMembers, orgs, projects, users } from "@andarama/db";
 import type { AppConfig, Db } from "./context.js";
 import { notFound, quotaExceeded } from "./errors.js";
-import { effectivePlan, quotaForPlan, type EffectivePlan } from "./plans.js";
+import { quotaForPlan, userPlan, type EffectivePlan } from "./plans.js";
 
 /**
  * Cuota efectiva de una organización.
@@ -40,7 +40,7 @@ export async function orgQuota(db: Db, config: AppConfig, org: OrgRow): Promise<
   if (ownerId == null) return { ...local, quotaTours: 0, quotaBytes: 0 };
   const owner = (await db.select().from(users).where(eq(users.id, ownerId)).limit(1))[0];
   if (owner == null) return { ...local, ownerId, quotaTours: 0, quotaBytes: 0 };
-  const plan = effectivePlan(owner);
+  const plan = userPlan(owner, config.institutionDomains);
   // El administrador de la instancia no se cobra a sí mismo
   if (owner.roleGlobal === "admin") return { ...local, ownerId, plan };
   const q = quotaForPlan(plan);

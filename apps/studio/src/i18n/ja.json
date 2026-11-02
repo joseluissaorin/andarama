@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "独自ドメインはExcursión、Formación、De por vidaの各プランに含まれます。",
   "plan_admin_note": "このインスタンスはあなたが管理しています。クォータはプランではなく、組織が設定します。",
   "plan_override_note": "管理者が手動で付与したプランです。",
+  "plan_institution_note": "所属機関ですべての機能をご利用いただけます。お支払いは不要です。",
   "plan_fair_use": "すべてのプランにはプロジェクト数の上限とフェアユースポリシーがあります。個人や小規模チームの範囲を超える利用となった場合は、制限をかける前にまずご相談します。",
   "plan_self_host": "無料プランはセルフホスト",
   "plan_self_host_hint": "自分のサーバー上のDockerとSQLite、またはCloudflareの無料枠。プランのクォータはありません。",

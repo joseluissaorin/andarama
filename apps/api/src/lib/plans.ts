@@ -16,12 +16,16 @@
  * Además de los planes de pago existe la **prueba**: catorce días sin tarjeta
  * al crear la cuenta, con cuota pequeña y sin marca blanca. No es un plan de
  * Clerk (no se compra); sale de la columna `trial_ends_at` del usuario.
+ *
+ * Y existe el **plan institucional**: quien entra con un correo de un dominio
+ * de `INSTITUTION_EMAIL_DOMAINS` tiene todas las funciones sin pagar. Tampoco
+ * se compra: sale del correo del usuario, con `userPlan`.
  */
 
 export type PlanSlug = "andar" | "aula" | "paseo" | "excursion" | "formacion" | "vitalicio";
 
-/** Lo que puede resolver `effectivePlan`: un plan de pago o la prueba. */
-export type EffectivePlan = PlanSlug | "prueba";
+/** El plan de un usuario: uno de pago, la prueba o el institucional. */
+export type EffectivePlan = PlanSlug | "prueba" | "institucion";
 
 /**
  * Capacidades que un plan enciende o apaga en la instancia alojada. En el
@@ -143,6 +147,15 @@ export const TRIAL_PLAN = {
   capabilities: [] as PlanCapability[],
 };
 
+/** El de las instituciones con acceso completo: lo del mejor plan y todas las capacidades. */
+export const INSTITUTION_PLAN = {
+  slug: "institucion" as const,
+  name: "Institución",
+  quotaTours: 1000,
+  quotaBytes: 200 * GB,
+  capabilities: ["classroom", "scorm", "lti", "whiteLabel", "customDomain", "team", "invoice"] as PlanCapability[],
+};
+
 /** Sin plan de pago no se puede crear ningún proyecto en la instancia alojada. */
 export const NO_PLAN_QUOTA = { quotaTours: 0, quotaBytes: 0 };
 
@@ -182,33 +195,58 @@ export function effectivePlan(user: PlanSource, now: number = Date.now()): Effec
   return null;
 }
 
+/** Traduce `INSTITUTION_EMAIL_DOMAINS` (separada por comas) a una lista en minúsculas. */
+export function parseEmailDomains(raw: string | undefined | null): string[] {
+  return (raw ?? "")
+    .split(",")
+    .map((d) => d.trim().toLowerCase())
+    .filter((d) => d !== "");
+}
+
+/** ¿Es un correo de estos dominios? Dominio exacto: `x@ull.edu.es.otro.com` no cuenta. */
+export function isInstitutionEmail(email: string, domains: readonly string[] = []): boolean {
+  return domains.includes(email.slice(email.lastIndexOf("@") + 1).trim().toLowerCase());
+}
+
+/** El plan de un usuario contando su institución, que manda sobre cualquier otro. */
+export function userPlan(
+  user: PlanSource & { email: string },
+  institutionDomains: readonly string[] = [],
+  now: number = Date.now(),
+): EffectivePlan | null {
+  return isInstitutionEmail(user.email, institutionDomains) ? "institucion" : effectivePlan(user, now);
+}
+
 /** Solo el plan de pago, sin contar la prueba (para cupones y facturación). */
 export function paidPlan(user: PlanSource): PlanSlug | null {
   const plan = effectivePlan(user);
-  return plan != null && plan !== "prueba" ? plan : null;
+  return plan != null && plan !== "prueba" && plan !== "institucion" ? plan : null;
 }
 
 /** Orden de un plan; sin plan (o en prueba), cero. Sirve para no rebajar a nadie al canjear un cupón. */
 export function planRank(plan: EffectivePlan | null): number {
-  return plan == null || plan === "prueba" ? 0 : PLANS[plan].rank;
+  return plan == null || plan === "prueba" || plan === "institucion" ? 0 : PLANS[plan].rank;
 }
 
 export function quotaForPlan(plan: EffectivePlan | null): { quotaTours: number; quotaBytes: number } {
   if (plan == null) return { ...NO_PLAN_QUOTA };
   if (plan === "prueba") return { quotaTours: TRIAL_PLAN.quotaTours, quotaBytes: TRIAL_PLAN.quotaBytes };
+  if (plan === "institucion") return { quotaTours: INSTITUTION_PLAN.quotaTours, quotaBytes: INSTITUTION_PLAN.quotaBytes };
   const info = PLANS[plan];
   return { quotaTours: info.quotaTours, quotaBytes: info.quotaBytes };
 }
 
-/** Nombre legible de un plan efectivo (incluida la prueba). */
+/** Nombre legible de un plan efectivo (incluidos la prueba y el institucional). */
 export function planName(plan: EffectivePlan | null): string | null {
   if (plan == null) return null;
+  if (plan === "institucion") return INSTITUTION_PLAN.name;
   return plan === "prueba" ? TRIAL_PLAN.name : PLANS[plan].name;
 }
 
 /** Capacidades de un plan efectivo; sin plan, ninguna. */
 export function planCapabilities(plan: EffectivePlan | null): PlanCapability[] {
   if (plan == null) return [];
+  if (plan === "institucion") return [...INSTITUTION_PLAN.capabilities];
   return plan === "prueba" ? [...TRIAL_PLAN.capabilities] : [...PLANS[plan].capabilities];
 }
 

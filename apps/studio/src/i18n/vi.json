@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Tên miền riêng đi kèm các gói Excursión, Formación và De por vida.",
   "plan_admin_note": "Bạn đang quản trị bản cài đặt này: hạn mức của bạn do tổ chức quy định, không phải do một gói.",
   "plan_override_note": "Gói được quản trị viên cấp thủ công.",
+  "plan_institution_note": "Tổ chức của bạn có quyền truy cập vào mọi tính năng: bạn không cần phải trả bất kỳ khoản nào.",
   "plan_fair_use": "Mọi gói đều có số dự án giới hạn và chính sách sử dụng hợp lý: nếu mức sử dụng không còn giống của một người hay một nhóm nhỏ, chúng tôi sẽ trao đổi trước khi cắt bất cứ thứ gì.",
   "plan_self_host": "Gói miễn phí là tự lưu trữ trên máy của bạn",
   "plan_self_host_hint": "Docker và SQLite trên máy chủ riêng, hoặc gói miễn phí của Cloudflare. Không có hạn mức theo gói.",

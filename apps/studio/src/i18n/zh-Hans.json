@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "自定义域名随 Excursión、Formación 和 De por vida 方案提供。",
   "plan_admin_note": "你管理的是此实例：配额由组织设定，而非套餐。",
   "plan_override_note": "套餐由管理员手动授予。",
+  "plan_institution_note": "你的机构可以使用所有功能：你无需支付任何费用。",
   "plan_fair_use": "所有套餐的项目数量都有限制，并遵循合理使用政策：如果使用情况不再像个人或小团队，我们会先沟通，再作限制。",
   "plan_self_host": "免费套餐就是自己动手搭建",
   "plan_self_host_hint": "在自己的服务器上运行 Docker 和 SQLite，或使用 Cloudflare 免费层。没有套餐配额限制。",

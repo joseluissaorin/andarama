@@ -22,6 +22,7 @@ import { purgeTrashedProjects } from "./routes/projects.js";
 import { getSettings } from "./lib/helpers.js";
 import { parseAdminEmails } from "./lib/admins.js";
 import { sendTrialEmails } from "./lib/trial-emails.js";
+import { parseEmailDomains } from "./lib/plans.js";
 
 export { LiveTourRoomDO, ProjectPresenceDO } from "@andarama/realtime/durable-objects";
 import { RT_USER_ID_HEADER, RT_USER_NAME_HEADER } from "@andarama/realtime/durable-objects";
@@ -77,6 +78,7 @@ interface Env {
   CLERK_WEBHOOK_SECRET?: string;
   /** Administradores de la instancia, separados por comas. */
   ADMIN_EMAILS?: string;
+  INSTITUTION_EMAIL_DOMAINS?: string;
 }
 
 function buildRuntime(env: Env, publicUrl: string, waitUntil: (p: Promise<unknown>) => void, uploadOrigin?: string): PlatformRuntime {
@@ -158,6 +160,7 @@ function buildConfig(env: Env, publicUrl: string): AppConfig {
         : undefined,
     templates: parseTemplatesConfig(env.SAMPLE_PROJECT_ID, env.TEMPLATE_PROJECTS),
     adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+    institutionDomains: parseEmailDomains(env.INSTITUTION_EMAIL_DOMAINS),
     clerkWebhookSecret: env.CLERK_WEBHOOK_SECRET,
   };
 }
@@ -351,6 +354,7 @@ export default {
       apiUrl: publicUrl,
       studioUrl: `${publicUrl}/studio/`,
       sampleTour: templates?.sampleProjectId != null,
+      institutionDomains: parseEmailDomains(env.INSTITUTION_EMAIL_DOMAINS),
     });
     if (enviados > 0) console.log(`[cron] prueba: ${enviados} correos enviados`);
   },

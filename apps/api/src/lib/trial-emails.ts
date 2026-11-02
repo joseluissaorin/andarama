@@ -2,7 +2,7 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { trialEmails, users } from "@andarama/db";
 import type { EmailAdapter } from "@andarama/adapters";
 import type { Db } from "./context.js";
-import { TRIAL_MS } from "./plans.js";
+import { TRIAL_MS, isInstitutionEmail } from "./plans.js";
 import { nowMs, parseJson, sha256Hex } from "./util.js";
 
 /**
@@ -123,7 +123,7 @@ export function composeTrialEmail(
 export async function sendTrialEmails(
   db: Db,
   email: EmailAdapter,
-  opts: { secret: string; apiUrl: string; studioUrl: string; sampleTour?: boolean },
+  opts: { secret: string; apiUrl: string; studioUrl: string; sampleTour?: boolean; institutionDomains?: readonly string[] },
   now = nowMs(),
 ): Promise<number> {
   if (!email.configured) return 0;
@@ -139,6 +139,8 @@ export async function sendTrialEmails(
     .where(and(isNotNull(users.trialEndsAt), isNull(users.plan), isNull(users.planOverride), eq(users.roleGlobal, "user")));
   let enviados = 0;
   for (const u of candidatos) {
+    // Quien entra por su institución no está de prueba: no hay nada que venderle
+    if (isInstitutionEmail(u.email, opts.institutionDomains)) continue;
     const step = stepFor(u.trialEndsAt!, now);
     if (step == null) continue;
     const hechos = await db.select({ step: trialEmails.step }).from(trialEmails).where(eq(trialEmails.userId, u.id));

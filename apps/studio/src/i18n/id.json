@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Domain sendiri tersedia pada paket Excursión, Formación, dan De por vida.",
   "plan_admin_note": "Anda mengelola instance ini: kuota Anda ditetapkan oleh organisasi, bukan oleh paket.",
   "plan_override_note": "Paket yang diberikan secara manual oleh administrator.",
+  "plan_institution_note": "Institusimu memiliki akses ke semua fitur: kamu tidak perlu membayar apa pun.",
   "plan_fair_use": "Semua paket memiliki jumlah proyek terbatas dan menerapkan kebijakan penggunaan yang wajar: jika penggunaan tidak lagi terlihat seperti satu orang atau tim kecil, kita akan bicara dulu sebelum memotong apa pun.",
   "plan_self_host": "Paket gratis berarti memasangnya sendiri",
   "plan_self_host_hint": "Docker dan SQLite di server sendiri, atau free tier Cloudflare. Tanpa kuota paket.",

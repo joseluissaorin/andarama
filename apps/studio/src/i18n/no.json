@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Eget domene følger med planene Excursión, Formación og De por vita.",
   "plan_admin_note": "Du administrerer denne instansen: kvoten din bestemmes av organisasjonen, ikke av en plan.",
   "plan_override_note": "Plan tildelt manuelt av administratoren.",
+  "plan_institution_note": "Institusjonen din har tilgang til alle funksjoner: du trenger ikke å betale noe.",
   "plan_fair_use": "Alle planer har et begrenset antall prosjekter og en policy for rimelig bruk: hvis bruken ikke lenger ligner den til én person eller et lite team, tar vi en prat før vi kutter noe.",
   "plan_self_host": "Gratisplanen er å drifte den selv",
   "plan_self_host_hint": "Docker og SQLite på egen server, eller Cloudflares gratisnivå. Ingen planbaserte kvoter.",

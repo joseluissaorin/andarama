@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Een eigen domeinnaam hoort bij de plannen Excursión, Formación en De por vida.",
   "plan_admin_note": "Je beheert deze instantie: je quotum wordt bepaald door de organisatie, niet door een plan.",
   "plan_override_note": "Plan dat handmatig door de beheerder is toegekend.",
+  "plan_institution_note": "Je instelling heeft toegang tot alle functies: je hoeft niets te betalen.",
   "plan_fair_use": "Alle plannen hebben een beperkt aantal projecten en een fair-usebeleid: als het gebruik niet meer lijkt op dat van één persoon of een klein team, praten we er eerst over voordat we iets stopzetten.",
   "plan_self_host": "Het gratis plan is zelf hosten",
   "plan_self_host_hint": "Docker en SQLite op een eigen server, of de gratis tier van Cloudflare. Geen planquota's.",

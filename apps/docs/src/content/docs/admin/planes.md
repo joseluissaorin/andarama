@@ -60,6 +60,15 @@ Dónde se aplican hoy:
 
 La lista de capacidades del usuario viene en `GET /api/v1/me` (`billing.capabilities`) y en `GET /api/v1/billing/me`. En el self-host el valor es `null`: todo permitido.
 
+## Acceso institucional
+
+La variable `INSTITUTION_EMAIL_DOMAINS` (dominios separados por comas, en las vars de `wrangler.jsonc`) da el plan **Institución** a quien tenga un correo de esos dominios: todas las capacidades, sin pagar, con la cuota del mejor plan (1000 recorridos y 200 GB por persona). Manda sobre lo pagado, lo concedido a mano y la prueba, y no recibe los correos de la prueba.
+
+- El dominio tiene que coincidir exacto; un subdominio hay que añadirlo aparte.
+- Como el resto de capacidades, va por **quien responde de la organización**: invitar a alguien de la institución a una organización ajena no la mejora.
+- Solo cuenta en modo Clerk, porque es donde el correo está verificado.
+- La insignia se decide al publicar: quien la tuviera deja de tenerla al republicar.
+
 ## La insignia «Hecho con Andarama»
 
 Los recorridos publicados por cuentas sin `whiteLabel` (Andar, Aula, Paseo y la prueba) llevan un enlace pequeño «Hecho con Andarama» sobre los controles de la esquina inferior derecha del visor. Es un enlace accesible con su etiqueta, sigue el tema del recorrido, no tapa el panorama y se ve también en pantalla completa. Lleva a `https://andarama.com/?utm_source=insignia&utm_medium=tour&utm_campaign=hecho-con`, así que se sabe cuántas visitas trae.

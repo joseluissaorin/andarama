@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Le nom de domaine personnalisé est inclus dans les formules Excursión, Formación et De por vida.",
   "plan_admin_note": "Tu administres cette instance : ton quota est fixé par l'organisation, pas par une formule.",
   "plan_override_note": "Formule accordée manuellement par l'administrateur.",
+  "plan_institution_note": "Ton institution a accès à toutes les fonctionnalités : tu n'as rien à payer.",
   "plan_fair_use": "Toutes les formules comprennent un nombre limité de projets et une politique d'usage raisonnable : si l'usage n'est plus celui d'une personne ou d'une petite équipe, on en parle avant de couper quoi que ce soit.",
   "plan_self_host": "La formule gratuite, c'est de l'héberger toi-même",
   "plan_self_host_hint": "Docker et SQLite sur ton propre serveur, ou l'offre gratuite de Cloudflare. Sans quotas de formule.",

@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Własna domena jest dostępna w planach Excursión, Formación i De por vida.",
   "plan_admin_note": "Administrujesz tą instancją: Twój limit wyznacza organizacja, a nie plan.",
   "plan_override_note": "Plan przyznany ręcznie przez administratora.",
+  "plan_institution_note": "Twoja instytucja ma dostęp do wszystkich funkcji: nie musisz za nic płacić.",
   "plan_fair_use": "Wszystkie plany mają limit projektów i politykę fair use: jeśli korzystanie przestaje wyglądać jak jedna osoba albo mały zespół, najpierw rozmawiamy, zanim coś zetniemy.",
   "plan_self_host": "Plan darmowy to hosting na własną rękę",
   "plan_self_host_hint": "Docker i SQLite na własnym serwerze albo bezpłatna warstwa Cloudflare. Bez limitów planu.",

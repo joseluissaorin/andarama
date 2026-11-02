@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "A custom domain comes with the Excursión, Formación and Lifetime plans.",
   "plan_admin_note": "You administer this instance: your quota comes from the organisation, not from a plan.",
   "plan_override_note": "Plan granted by hand by the administrator.",
+  "plan_institution_note": "Your institution has access to every feature: you do not need to pay anything.",
   "plan_fair_use": "Every plan has a limited number of projects and a fair-use policy: if usage stops looking like one person or a small team, we talk before cutting anything.",
   "plan_self_host": "The free plan is hosting it yourself",
   "plan_self_host_hint": "Docker and SQLite on your own server, or Cloudflare's free tier. No plan quotas.",

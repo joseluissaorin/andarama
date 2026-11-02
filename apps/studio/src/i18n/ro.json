@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Domeniul propriu vine cu planurile Excursión, Formación și De por vida.",
   "plan_admin_note": "Administrezi această instanță: cota ta o stabilește organizația, nu un plan.",
   "plan_override_note": "Plan acordat manual de administrator.",
+  "plan_institution_note": "Instituția ta are acces la toate funcțiile: nu trebuie să plătești nimic.",
   "plan_fair_use": "Toate planurile au un număr limitat de proiecte și o politică de utilizare rezonabilă: dacă utilizarea nu mai arată a unei persoane sau a unei echipe mici, discutăm înainte de a taia ceva.",
   "plan_self_host": "Planul gratuit înseamnă să-l găzduiești singur",
   "plan_self_host_hint": "Docker și SQLite pe un server propriu, sau nivelul gratuit de Cloudflare. Fără cote de plan.",

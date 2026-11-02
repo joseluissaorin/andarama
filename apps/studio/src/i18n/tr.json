@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Özel alan adı, Excursión, Formación ve De por vida planlarıyla gelir.",
   "plan_admin_note": "Bu örneği sen yönetiyorsun: kotanı bir plan değil, kuruluş belirler.",
   "plan_override_note": "Plan, yönetici tarafından elle atanmış.",
+  "plan_institution_note": "Kurumunun tüm özelliklere erişimi var: hiçbir şey ödemene gerek yok.",
   "plan_fair_use": "Tüm planlar sınırlı sayıda proje ve makul kullanım ilkesiyle çalışır: kullanım tek kişi ya da küçük bir ekibinkine benzemez hale gelirse, bir şeyi kesmeden önce konuşuruz.",
   "plan_self_host": "Ücretsiz plan, onu kendin barındırmaktır",
   "plan_self_host_hint": "Kendi sunucunda Docker ve SQLite ya da Cloudflare'ın ücretsiz katmanı. Plan kotası yok.",

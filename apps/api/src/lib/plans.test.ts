@@ -3,6 +3,9 @@ import {
   PLANS,
   TRIAL_MS,
   effectivePlan,
+  isInstitutionEmail,
+  parseEmailDomains,
+  userPlan,
   paidPlan,
   planCapabilities,
   planFromClaim,
@@ -75,6 +78,29 @@ describe("planes de la instancia alojada", () => {
       "formacion",
       "vitalicio",
     ]);
+  });
+
+  it("el correo de una institución da todas las funciones, y solo con su dominio exacto", () => {
+    const dominios = parseEmailDomains(" ull.edu.es, ULL.es ,");
+    expect(dominios).toEqual(["ull.edu.es", "ull.es"]);
+    expect(isInstitutionEmail("Profe@ULL.edu.es", dominios)).toBe(true);
+    expect(isInstitutionEmail("alu0101@ull.es", dominios)).toBe(true);
+    expect(isInstitutionEmail("x@ull.edu.es.otro.com", dominios)).toBe(false);
+    expect(isInstitutionEmail("x@noull.edu.es", dominios)).toBe(false);
+    expect(isInstitutionEmail("ull.edu.es@gmail.com", dominios)).toBe(false);
+    expect(isInstitutionEmail("x@ull.edu.es")).toBe(false);
+    // Manda sobre lo concedido a mano, sobre lo pagado y sobre la prueba caducada
+    expect(userPlan({ email: "x@ull.edu.es", plan: null, planOverride: "vitalicio" }, dominios)).toBe("institucion");
+    expect(userPlan({ email: "x@ull.edu.es", plan: "andar", planOverride: null }, dominios)).toBe("institucion");
+    expect(userPlan({ email: "x@ull.edu.es", plan: null, planOverride: null, trialEndsAt: 1 }, dominios)).toBe("institucion");
+    expect(userPlan({ email: "x@gmail.com", plan: "andar", planOverride: null }, dominios)).toBe("andar");
+    for (const c of ["classroom", "scorm", "lti", "whiteLabel", "customDomain", "team", "invoice"] as const) {
+      expect(planHas("institucion", c)).toBe(true);
+    }
+    expect(quotaForPlan("institucion")).toEqual(quotaForPlan("vitalicio"));
+    expect(planName("institucion")).toBe("Institución");
+    // Un cupón no la toma por un plan de pago
+    expect(planRank("institucion")).toBe(0);
   });
 
   it("cada plan enciende sus capacidades", () => {

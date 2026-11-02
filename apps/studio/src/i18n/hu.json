@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "A saját domain az Excursión, Formación és De por vida csomagokban érhető el.",
   "plan_admin_note": "Ezt a példányt te adminisztrálod: a kvótádat a szervezet határozza meg, nem egy csomag.",
   "plan_override_note": "Az adminisztrátor által kézzel kiosztott csomag.",
+  "plan_institution_note": "Az intézményed minden funkcióhoz hozzáfér: nem kell fizetned semmit.",
   "plan_fair_use": "Minden csomag korlátozott számú projektet enged, és méltányos használati szabályt alkalmaz: ha a használat már nem egy emberre vagy kis csapatra vall, beszélünk, mielőtt bármit korlátoznánk.",
   "plan_self_host": "Az ingyenes csomag lényege, hogy magad üzemelteted",
   "plan_self_host_hint": "Docker és SQLite saját szerveren, vagy a Cloudflare ingyenes szintje. Nincsenek csomagkvóták.",

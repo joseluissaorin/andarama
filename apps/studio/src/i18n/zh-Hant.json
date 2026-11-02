@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "自有網域包含於 Excursión、Formación 與 De por vida 方案。",
   "plan_admin_note": "你管理的是這個執行個體：配額由組織決定，而不是由方案決定。",
   "plan_override_note": "由管理員手動指派的方案。",
+  "plan_institution_note": "你的機構可使用所有功能，你無需支付任何費用。",
   "plan_fair_use": "所有方案都有專案數量上限，並採合理使用政策：如果用量不再像個人或小型團隊，我們會先與你討論，不會直接停用。",
   "plan_self_host": "免費方案就是自行架設",
   "plan_self_host_hint": "在自己的伺服器上執行 Docker 與 SQLite，或使用 Cloudflare 免費層級。沒有方案配額。",

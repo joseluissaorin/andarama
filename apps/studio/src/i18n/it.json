@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Il dominio personalizzato è incluso nei piani Excursión, Formación e De por vita.",
   "plan_admin_note": "Gesti questa istanza: la tua quota la fissa l'organizzazione, non un piano.",
   "plan_override_note": "Piano concesso manualmente dall'amministratore.",
+  "plan_institution_note": "La tua istituzione ha accesso a tutte le funzionalità: non devi pagare nulla.",
   "plan_fair_use": "Tutti i piani prevedono un numero limitato di progetti e una politica di uso ragionevole: se l'utilizzo non è più quello di una persona o di un piccolo team, ne parliamo prima di tagliare qualcosa.",
   "plan_self_host": "Il piano gratuito è installartelo da solo",
   "plan_self_host_hint": "Docker e SQLite su un server proprio, oppure il livello gratuito di Cloudflare. Senza quote del piano.",

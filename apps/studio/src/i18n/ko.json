@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "자체 도메인은 Excursión, Formación, De por vida 플랜에 포함되어 있습니다.",
   "plan_admin_note": "이 인스턴스를 관리하고 있습니다: 할당량은 플랜이 아니라 조직에서 정합니다.",
   "plan_override_note": "관리자가 수동으로 부여한 플랜입니다.",
+  "plan_institution_note": "소속 기관에서 모든 기능을 이용할 수 있어 별도로 결제할 필요가 없습니다.",
   "plan_fair_use": "모든 플랜은 프로젝트 수가 제한되며 합리적 사용 정책을 따릅니다: 사용량이 개인이나 소규모 팀 수준을 벗어나면, 차단하기 전에 먼저 상의합니다.",
   "plan_self_host": "무료 플랜은 직접 호스팅하는 방식",
   "plan_self_host_hint": "자체 서버에 Docker와 SQLite, 또는 Cloudflare 무료 티어. 플랜 할당량이 없습니다.",

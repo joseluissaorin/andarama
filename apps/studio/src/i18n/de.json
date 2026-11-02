@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Die eigene Domain ist in den Plänen Excursión, Formación und De por vida enthalten.",
   "plan_admin_note": "Du verwaltest diese Instanz: Dein Kontingent legt die Organisation fest, nicht ein Plan.",
   "plan_override_note": "Plan wurde manuell vom Administrator vergeben.",
+  "plan_institution_note": "Deine Institution hat Zugriff auf alle Funktionen: Du musst nichts bezahlen.",
   "plan_fair_use": "Alle Pläne haben eine begrenzte Projektanzahl und eine Fair-Use-Richtlinie: Wenn die Nutzung nicht mehr wie die einer Person oder eines kleinen Teams aussieht, reden wir, bevor wir etwas abschalten.",
   "plan_self_host": "Der kostenlose Plan ist: selbst hosten",
   "plan_self_host_hint": "Docker und SQLite auf einem eigenen Server oder der kostenlose Cloudflare-Tarif. Keine Plan-Kontingente.",

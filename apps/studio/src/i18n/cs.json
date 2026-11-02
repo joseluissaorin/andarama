@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Vlastní doména je součástí plánů Excursión, Formación a De por vida.",
   "plan_admin_note": "Tuto instanci spravuješ: tvoji kvótu určuje organizace, nikoli plán.",
   "plan_override_note": "Plán byl ručně přidělen správcem.",
+  "plan_institution_note": "Tvoje instituce má přístup ke všem funkcím: nemusíš nic platit.",
   "plan_fair_use": "Všechny plány mají omezený počet projektů a politiku férového využívání: pokud využívání přestane odpovídat jedné osobě nebo malému týmu, domluvíme se, než něco vypneme.",
   "plan_self_host": "Bezplatný plán znamená hostování na vlastní pěst",
   "plan_self_host_hint": "Docker a SQLite na vlastním serveru, nebo bezplatná úroveň Cloudflare. Žádné kvóty plánu.",

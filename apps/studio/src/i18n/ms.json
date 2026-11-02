@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Domain tersuai termasuk dalam pelan Excursión, Formación dan De por vida.",
   "plan_admin_note": "Anda mentadbir instans ini: kuota anda ditetapkan oleh organisasi, bukan oleh pelan.",
   "plan_override_note": "Pelan yang diberikan secara manual oleh pentadbir.",
+  "plan_institution_note": "Institusi anda mempunyai akses kepada semua ciri: anda tidak perlu membayar apa-apa.",
   "plan_fair_use": "Semua pelan mempunyai bilangan projek terhad dan dasar penggunaan wajar: jika penggunaan tidak lagi seperti satu orang atau pasukan kecil, kami akan berbincang dahulu sebelum memotong apa-apa.",
   "plan_self_host": "Pelan percuma bermaksud anda hoskannya sendiri",
   "plan_self_host_hint": "Docker dan SQLite pada pelayan sendiri, atau peringkat percuma Cloudflare. Tiada kuota pelan.",

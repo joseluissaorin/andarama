@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "Kasama ang sariling domain sa mga plan na Excursión, Formación at De por vida.",
   "plan_admin_note": "Ikaw ang namamahala sa instance na ito: ang quota mo ay itinatakda ng organisasyon, hindi ng isang plan.",
   "plan_override_note": "Plan na mano-manong ibinigay ng administrator.",
+  "plan_institution_note": "May access ang iyong institusyon sa lahat ng feature: wala kang kailangang bayaran.",
   "plan_fair_use": "Lahat ng plan ay may limitadong bilang ng mga proyekto at patakarang fair use: kung ang paggamit ay hindi na mukhang ng isang tao o maliit na koponan, kakausapin ka muna namin bago magputol ng kahit ano.",
   "plan_self_host": "Ang libreng plan ay i-host mo ito sa sarili mo",
   "plan_self_host_hint": "Docker at SQLite sa sariling server, o ang libreng tier ng Cloudflare. Walang quota ng plan.",

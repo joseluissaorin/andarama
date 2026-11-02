@@ -972,6 +972,7 @@
   "capability_custom_domain_hint": "O domínio próprio está incluído nos planos Excursión, Formación e De por vida.",
   "plan_admin_note": "Gere esta instância: a sua quota é definida pela organização, não por um plano.",
   "plan_override_note": "Plano atribuído manualmente pelo administrador.",
+  "plan_institution_note": "A tua instituição tem acesso a todas as funcionalidades: não precisas de pagar nada.",
   "plan_fair_use": "Todos os planos têm um número limitado de projetos e uma política de utilização razoável: se a utilização deixar de ser a de uma pessoa ou de uma equipa pequena, falamos antes de cortar qualquer coisa.",
   "plan_self_host": "O plano gratuito é montá-lo em casa",
   "plan_self_host_hint": "Docker e SQLite num servidor próprio, ou na camada gratuita da Cloudflare. Sem limites de plano.",

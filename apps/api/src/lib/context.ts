@@ -56,6 +56,12 @@ export interface AppConfig {
    * el primer usuario registrado administra la instancia (autoinstalación).
    */
   adminEmails?: string[];
+  /**
+   * Dominios de correo con el plan institucional (`INSTITUTION_EMAIL_DOMAINS`,
+   * en minúsculas): sus cuentas tienen todas las funciones sin pagar. Solo
+   * cuenta en modo Clerk, donde el correo está verificado.
+   */
+  institutionDomains?: string[];
   /** Secreto de firma (svix) del webhook de Clerk: `CLERK_WEBHOOK_SECRET`. */
   clerkWebhookSecret?: string;
 }

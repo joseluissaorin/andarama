@@ -20,6 +20,7 @@ import type { AppConfig, Db } from "./lib/context.js";
 import { parseTemplatesConfig } from "./lib/templates.js";
 import { processJob } from "./jobs.js";
 import { parseAdminEmails } from "./lib/admins.js";
+import { parseEmailDomains } from "./lib/plans.js";
 import { guessContentType } from "./routes/projects.js";
 
 /**
@@ -144,6 +145,7 @@ async function main(): Promise<void> {
         : undefined,
     templates: parseTemplatesConfig(process.env.SAMPLE_PROJECT_ID, process.env.TEMPLATE_PROJECTS),
     adminEmails: parseAdminEmails(process.env.ADMIN_EMAILS),
+    institutionDomains: parseEmailDomains(process.env.INSTITUTION_EMAIL_DOMAINS),
     clerkWebhookSecret: process.env.CLERK_WEBHOOK_SECRET,
   };
 
