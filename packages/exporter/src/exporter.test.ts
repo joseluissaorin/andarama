@@ -161,6 +161,22 @@ describe("runExport", () => {
   };
   const viewerFiles = [{ path: "viewer.js", data: new TextEncoder().encode("// visor") }];
 
+  it("todos los ficheros llevan la fecha de la exportación, no una fecha fija", async () => {
+    const fechas = new Set<number>();
+    const writer = new ZipWriter(() => undefined);
+    const addFile = writer.addFile.bind(writer);
+    writer.addFile = (name, data, date) => {
+      fechas.add(date!.getTime());
+      return addFile(name, data, date);
+    };
+    const antes = Date.now();
+    await runExport(sampleTour(), viewerFiles, assets, { analyticsEndpoint: null }, writer);
+    expect(fechas.size).toBe(1);
+    const [fecha] = [...fechas];
+    expect(fecha!).toBeGreaterThanOrEqual(antes - 1000);
+    expect(fecha!).toBeLessThanOrEqual(Date.now());
+  });
+
   it("genera un paquete completo con SCORM y service worker", async () => {
     const chunks: Uint8Array[] = [];
     const writer = new ZipWriter((c) => {
@@ -382,6 +398,14 @@ describe("plantillas", () => {
 
   it(".htaccess declara los módulos .mjs (el lector de PDF los carga como módulo)", () => {
     expect(renderHtaccess()).toContain("AddType text/javascript .mjs");
+  });
+
+  it(".htaccess revalida viewer.js, que no lleva huella en el nombre", () => {
+    const reglaSinCache = /<FilesMatch "([^"]+)">\s*Header set Cache-Control "no-cache"/.exec(renderHtaccess());
+    expect(reglaSinCache).not.toBeNull();
+    const patron = new RegExp(reglaSinCache![1]!.replaceAll("\\\\", "\\"));
+    for (const fichero of ["viewer.js", "index.html", "tour.json"]) expect(patron.test(fichero), fichero).toBe(true);
+    for (const fichero of ["chunk-GJ43X7YG.js", "0.webp", "pdf.worker.min.mjs"]) expect(patron.test(fichero), fichero).toBe(false);
   });
 
   it("imsmanifest 1.2 y 2004 validos", () => {

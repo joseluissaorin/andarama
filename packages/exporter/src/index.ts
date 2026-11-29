@@ -330,8 +330,13 @@ export async function runExport(
   const enc = new TextEncoder();
   const packageFiles: string[] = [];
 
+  // Todos los ficheros llevan la fecha de esta exportación. Con la fecha fija
+  // de antes, al subir un paquete nuevo los ficheros cambiados conservaban la
+  // misma fecha que los viejos: rsync y las cachés del hosting (Last-Modified,
+  // ETag de tamaño y fecha) podían dar por buena la versión anterior.
+  const exportedAt = new Date();
   const add = async (path: string, data: Uint8Array): Promise<void> => {
-    await writer.addFile(path, data);
+    await writer.addFile(path, data, exportedAt);
     packageFiles.push(path);
   };
   const concurrency = options.concurrency ?? 10;

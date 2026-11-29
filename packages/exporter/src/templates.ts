@@ -290,7 +290,10 @@ AddType model/gltf+json .gltf
   <FilesMatch "\\.(webp|avif|jpg|jpeg|png|mp4|webm|mp3|glb)$">
     Header set Cache-Control "public, max-age=31536000"
   </FilesMatch>
-  <FilesMatch "\\.(html|json)$">
+  # viewer.js es el único fichero del visor sin huella en el nombre: se
+  # revalida para que, al publicar una versión nueva del paquete, nadie se
+  # quede con el visor viejo y el tour.json nuevo.
+  <FilesMatch "^(viewer\\.js|.+\\.(html|json))$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
