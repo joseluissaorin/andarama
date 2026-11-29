@@ -12,6 +12,7 @@ import {
   readAhead,
   renderAccessibleHtml,
   renderImsManifest,
+  renderHtaccess,
   renderIndexHtml,
   renderScormAdapter,
   runExport,
@@ -356,6 +357,31 @@ describe("plantillas", () => {
     const html = renderAccessibleHtml(sampleTour(), "es");
     expect(html).toContain("<h1>Demo</h1>");
     expect(html).toContain("<h2>Escena A</h2>");
+  });
+
+  it("modo accesible: rutas relativas en el paquete y absolutas en /t/{slug}", () => {
+    const tour = sampleTour();
+    tour.scenes[0]!.thumbnail = "a/thumb/m1.jpg";
+    expect(renderAccessibleHtml(tour, "es")).toContain('<img src="a/thumb/m1.jpg"');
+    expect(renderAccessibleHtml(tour, "es", "/t/demo")).toContain('<img src="/t/demo/a/thumb/m1.jpg"');
+  });
+
+  it("modo accesible: una referencia sin resolver no produce una imagen rota", () => {
+    const tour = sampleTour();
+    tour.scenes[0]!.thumbnail = "thumb:wu3Q6u1pT5Mm0k93LslY2";
+    const html = renderAccessibleHtml(tour, "es");
+    expect(html).not.toContain("thumb:");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("<p>Alt A</p>");
+  });
+
+  it("icono de pestaña opcional", () => {
+    expect(renderIndexHtml({ title: "T", lang: "es", icon: "data:," })).toContain('<link rel="icon" href="data:,">');
+    expect(renderIndexHtml({ title: "T", lang: "es" })).not.toContain('rel="icon"');
+  });
+
+  it(".htaccess declara los módulos .mjs (el lector de PDF los carga como módulo)", () => {
+    expect(renderHtaccess()).toContain("AddType text/javascript .mjs");
   });
 
   it("imsmanifest 1.2 y 2004 validos", () => {

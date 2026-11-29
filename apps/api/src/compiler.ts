@@ -61,6 +61,9 @@ export function publishedSceneAudio(audioJson: string | null): Record<string, un
   return Object.keys(rest).length > 0 ? rest : undefined;
 }
 
+/** Tamaño máximo de una imagen sin miniatura para usarla tal cual como miniatura. */
+const THUMB_FALLBACK_MAX_BYTES = 3_000_000;
+
 export async function compileProject(db: Db, projectId: string, opts: CompileOptions = {}): Promise<CompiledTour> {
   const projectRows = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
   const project = projectRows[0];
@@ -149,11 +152,26 @@ export async function compileProject(db: Db, projectId: string, opts: CompileOpt
     }
     const derivativeKind = kind === "thumb" ? "thumb" : kind === "og" ? "og" : "preview";
     const der = info.derivatives.find((d) => d.kind === derivativeKind);
-    if (der == null) return ref;
+    if (der == null) {
+      // Solo se generan miniaturas al trocear un panorama. Las imágenes que no
+      // se trocean (fotos planas, panoramas pequeños) no las tienen, pero el
+      // Studio les pone igual «thumb:ID»: antes la referencia salía cruda en
+      // el tour.json y el menú de escenas pintaba una imagen rota. Si la
+      // imagen es pequeña, ella misma hace de miniatura; una foto gigapíxel no
+      // (sería una descarga enorme para un icono) y se queda sin miniatura.
+      if (kind !== "preview" && info.row.mime.startsWith("image/") && info.row.bytes <= THUMB_FALLBACK_MAX_BYTES) {
+        return resolveRef(`media:${id}`);
+      }
+      return ref;
+    }
     const rel = `a/${derivativeKind}/${id}.jpg`;
     assets[rel] = der.r2Prefix;
     return rel;
   };
+
+  /** Una referencia que sigue sin resolverse no se publica: el visor no sabría qué hacer con ella. */
+  const resolvedOrUndefined = (value: string | undefined): string | undefined =>
+    value != null && /^(media|thumb|og|preview):/.test(value) ? undefined : value;
 
   const deepResolve = <T>(value: T): T => {
     if (typeof value === "string") return resolveRef(value) as unknown as T;
@@ -332,7 +350,7 @@ export async function compileProject(db: Db, projectId: string, opts: CompileOpt
       altText: l10n(meta.altText as string | undefined, "scene", row.id, "altText") as Scene["altText"],
       category: category as Scene["category"],
       source,
-      thumbnail: thumbnailRef != null ? resolveRef(thumbnailRef) : undefined,
+      thumbnail: resolvedOrUndefined(thumbnailRef != null ? resolveRef(thumbnailRef) : undefined),
       initialView: parseJson(row.initialViewJson, undefined as never) ?? undefined,
       limits: parseJson(row.limitsJson, undefined as never) ?? undefined,
       audio: deepResolve(publishedSceneAudio(row.audioJson)) as Scene["audio"],

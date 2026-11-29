@@ -398,6 +398,7 @@ export async function runExport(
       social: socialFor(tour, lang),
       inlineConfig: `{"tour": ${rewritten}, "analyticsEndpoint": ${JSON.stringify(options.analyticsEndpoint ?? null)}, "kiosk": ${options.kiosk === true}}`,
       inlineViewerJs: new TextDecoder().decode(viewerJs.data),
+      icon: "data:,",
       kiosk: options.kiosk,
       // El adaptador SCORM va dentro del propio HTML: antes se empaquetaba
       // aparte, nadie lo cargaba y el aula virtual no recibía nada.
@@ -431,6 +432,7 @@ export async function runExport(
       social: socialFor(tour, lang),
       viewerPath: "viewer/viewer.js",
       tourJsonPath: "tour.json",
+      icon: "data:,",
       analyticsEndpoint: options.analyticsEndpoint,
       kiosk: options.kiosk,
       serviceWorker: options.serviceWorker,

@@ -47,6 +47,12 @@ export interface IndexHtmlOptions {
   inlineScormJs?: string;
   /** Insignia «Hecho con Andarama» (instancia alojada, planes sin marca blanca). */
   badge?: { url: string };
+  /**
+   * Icono de la pestaña. El paquete exportado pasa `data:,`: sin él, cada
+   * visita pide /favicon.ico al servidor ajeno y deja un 404 en su registro, y
+   * un recorrido de marca blanca no debe llevar el icono de Andarama.
+   */
+  icon?: string;
 }
 
 function esc(s: string): string {
@@ -107,6 +113,7 @@ export function renderIndexHtml(opts: IndexHtmlOptions): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(opts.title)}</title>
+${opts.icon != null ? `<link rel="icon" href="${esc(opts.icon)}">` : ""}
 ${renderSocialTags(opts)}
 <style${nonceAttr}>html,body{margin:0;height:100%;background:#0b1020;}#andarama{position:fixed;inset:0;}</style>
 ${opts.serviceWorker === true ? `<link rel="manifest" href="manifest.webmanifest">` : ""}
@@ -133,11 +140,22 @@ ${
 </html>`;
 }
 
-/** HTML semantico del modo accesible, pre-renderizado para SEO/indexacion. */
+/** Referencia del Studio que el compilador no pudo convertir en ruta (media:, thumb:, og:, preview:). */
+const UNRESOLVED_REF = /^(media|thumb|og|preview):/;
+
+/**
+ * HTML semántico del modo accesible, pre-renderizado para SEO/indexación.
+ * Con `baseUrl` (el tour servido en /t/{slug}) las rutas salen absolutas; sin
+ * él (el paquete exportado) salen relativas, para que el paquete funcione
+ * también dentro de una carpeta como promete su LEEME.
+ */
 export function renderAccessibleHtml(tour: Tour, lang: string, baseUrl = ""): string {
   const t = (v: Parameters<typeof resolveL10n>[0]): string => resolveL10n(v, lang, tour.meta.defaultLang);
-  const abs = (u: string): string =>
-    /^(https?:|data:)/.test(u) ? u : `${baseUrl.replace(/\/$/, "")}/${u.replace(/^\//, "")}`;
+  const abs = (u: string): string => {
+    if (/^(https?:|data:)/.test(u)) return u;
+    const rel = u.replace(/^\//, "");
+    return baseUrl === "" ? rel : `${baseUrl.replace(/\/$/, "")}/${rel}`;
+  };
   const scenes = tour.scenes.filter((s) => s.hidden !== true);
   const parts: string[] = [];
   parts.push(`<main><h1>${esc(t(tour.meta.title))}</h1>`);
@@ -146,7 +164,7 @@ export function renderAccessibleHtml(tour: Tour, lang: string, baseUrl = ""): st
     parts.push(`<section><h2>${esc(t(scene.title))}</h2>`);
     const alt = t(scene.altText);
     const thumb = scene.thumbnail ?? (scene.source as { preview?: string }).preview;
-    if (thumb != null && !thumb.startsWith("data:")) {
+    if (thumb != null && !thumb.startsWith("data:") && !UNRESOLVED_REF.test(thumb)) {
       parts.push(`<img src="${esc(abs(thumb))}" alt="${esc(alt)}" loading="lazy">`);
     } else if (alt !== "") {
       parts.push(`<p>${esc(alt)}</p>`);
@@ -259,6 +277,7 @@ AddType image/avif .avif
 AddType application/manifest+json .webmanifest
 AddType application/json .json
 AddType text/javascript .js
+AddType text/javascript .mjs
 AddType video/mp4 .mp4
 AddType video/webm .webm
 AddType audio/mpeg .mp3

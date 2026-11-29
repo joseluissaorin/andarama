@@ -121,7 +121,14 @@ export class PanelHost {
     const content = buildPanelContent(hotspot, ctx);
     if (content == null) return;
 
-    const title = this.ctx.viewer.text(hotspot.label) || this.ctx.viewer.text((hotspot as { title?: unknown }).title as any) || "";
+    // Sin título ni etiqueta, el texto alternativo («Modelo 3D», «Documento
+    // PDF»…): antes la cabecera del panel salía vacía y el lector de pantalla
+    // anunciaba el tipo interno («model3d»).
+    const title =
+      this.ctx.viewer.text(hotspot.label) ||
+      this.ctx.viewer.text((hotspot as { title?: unknown }).title as any) ||
+      this.ctx.viewer.text((hotspot as { altText?: unknown }).altText as any) ||
+      "";
     const closeBtn = el("button", {
       className: "anda-btn",
       type: "button",
