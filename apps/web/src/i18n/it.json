@@ -20,6 +20,7 @@
     "blog": "blog",
     "autor": "autore",
     "precios": "prezzi",
+    "usar": "usare",
     "avisoLegal": "note-legali",
     "condiciones": "condizioni",
     "seguridad": "sicurezza",
@@ -49,6 +50,7 @@
     "gafas": "visore",
     "docencia": "didattica",
     "precios": "prezzi",
+    "usar": "usare Andarama",
     "herramientas": "strumenti",
     "blog": "blog",
     "documentacion": "documentazione",
@@ -83,7 +85,7 @@
     "portada": {
       "subtitulo": "andarama mi lascia <em>andare</em> dentro i panorami",
       "explica": "Carica le tue foto 360, collegale come se disegnassi una pianta e pubblica un tour che si percorre da qualsiasi browser, anche con un visore di realtà virtuale.",
-      "susurro": "open source (EUPL-1.2) · gratis sul tuo server · in hosting qui da 2 $ al mese"
+      "susurro": "open source (EUPL-1.2) · gratis sul tuo server · prova di 14 giorni senza carta"
     },
     "demo": {
       "titulo": "Fai un giro in uno vero",
@@ -304,7 +306,22 @@
     },
     "susurro": "con la carta, il gateway addebita in dollari e il cambio lo fa la banca · fattura in euro su richiesta per le istituzioni · imposte secondo il tuo paese · uso ragionevole: se l'uso smette di essere quello di una persona o di un piccolo team, ne parliamo prima di tagliare qualsiasi cosa"
   },
+  "usar": {
+    "titulo": "Tre modi di usare Andarama",
+    "texto": "È lo stesso programma in tutti e tre i casi, con l'editor completo, la realtà virtuale e l'esportazione. Cambia dove gira e chi se ne occupa.",
+    "modos": [
+      { "etiqueta": "Gratis · open source", "titulo": "Installazione sul tuo server", "texto": "Andarama è open source (EUPL-1.2). Lo installi sul tuo server, nel tuo account Cloudflare o come programma desktop, senza canoni e senza altri limiti oltre a quelli che decidi tu. I tour e i dati restano nella tua installazione.", "boton": "Guida all'installazione", "enlaces": ["Il codice, su GitHub", "Che cosa vuol dire open source"] },
+      { "etiqueta": "Gratis · senza carta", "titulo": "Prova gratuita di 14 giorni", "texto": "Per conoscerlo senza installare nulla: crei un account su andarama.com e usi l'editor completo per 14 giorni, con un tour e 500 MB di media. Alla fine non si paga nulla e quello che hai fatto si può esportare.", "boton": "Inizia la prova" },
+      { "etiqueta": "A pagamento", "titulo": "Versione a pagamento su andarama.com", "texto": "Se preferisci non gestire un server, ospitiamo i tuoi tour sulla nostra installazione e ci occupiamo dei backup e degli aggiornamenti. Ci sono piani per creare tour e per insegnare con essi.", "boton": "Vedi piani e prezzi" }
+    ],
+    "nota": "Qualunque sia la scelta, ogni tour si esporta come pacchetto statico che funziona su qualsiasi hosting, senza dipendere da Andarama: <a href=\"{exportar}\">come si esporta</a>."
+  },
   "paginas": {
+    "usar": {
+      "title": "Usare Andarama: sul tuo server, con la prova gratuita o su andarama.com | andarama",
+      "description": "Tre modi di usare Andarama: installarlo gratis sul tuo server (open source, EUPL-1.2), provarlo 14 giorni su andarama.com senza carta o usare la versione a pagamento ospitata su andarama.com.",
+      "h1": "Tre modi di usare Andarama"
+    },
     "formacion": {
       "title": "Formazione immersiva con tour virtuali 360 | andarama",
       "description": "Formazione immersiva per aziende, istituti professionali e università: tour 360 con quiz, SCORM e realtà virtuale. Sicurezza sul lavoro, accoglienza e pratiche simulate.",

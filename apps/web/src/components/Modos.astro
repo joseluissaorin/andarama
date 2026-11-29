@@ -1,0 +1,58 @@
+---
+/**
+ * Las tres maneras de usar Andarama: instalarlo uno mismo, la prueba gratuita
+ * y la versión de pago alojada. Lo gratuito y abierto va primero y lo de pago
+ * al final y sin cifras: los precios solo aparecen al entrar en la tercera
+ * opción, para que nadie lo lea como un producto comercial con una versión
+ * libre de adorno.
+ *
+ * Sale en /usar/ (`enPagina`, con el h1 de la página) y en la portada, en el
+ * sitio que antes ocupaban los precios.
+ */
+import { pagePath, t, tv, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  enPagina?: boolean;
+}
+const { lang, enPagina = false } = Astro.props;
+
+type Modo = { etiqueta: string; titulo: string; texto: string; boton: string; enlaces?: string[] };
+const modos = tv<Modo[]>(lang, "usar.modos");
+const GITHUB = "https://github.com/joseluissaorin/andarama";
+const destinos = [
+  {
+    href: "https://docs.andarama.com/despliegue/servidor-propio/",
+    enlaces: [GITHUB, pagePath(lang, "codigoAbierto")],
+  },
+  { href: "https://app.andarama.com/register", cta: "registro" },
+  { href: pagePath(lang, "precios") },
+];
+const nota = t(lang, "usar.nota").replace("{exportar}", "https://docs.andarama.com/usuario/exportar/");
+const Titulo = enPagina ? "h2" : "h3";
+---
+
+<section class:list={["modos", { "modos--pagina": enPagina }]} id="usar">
+  {!enPagina && <h2>{t(lang, "usar.titulo")}</h2>}
+  {!enPagina && <p>{t(lang, "usar.texto")}</p>}
+  <ol class="modos__malla">
+    {modos.map((m, i) => (
+      <li class:list={["modo", { "modo--libre": i === 0 }]}>
+        <p class="modo__etiqueta">{i + 1} · {m.etiqueta}</p>
+        <Titulo class="modo__titulo">{m.titulo}</Titulo>
+        <p class="modo__texto">{m.texto}</p>
+        {m.enlaces != null && (
+          <ul class="modo__enlaces">
+            {m.enlaces.map((texto, j) => (
+              <li><a href={destinos[i]!.enlaces![j]}>{texto}</a></li>
+            ))}
+          </ul>
+        )}
+        <a class:list={["btn", { "btn--fantasma": i === 2 }]} href={destinos[i]!.href} data-cta={destinos[i]!.cta}>
+          {m.boton}
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="susurro" set:html={nota} />
+</section>

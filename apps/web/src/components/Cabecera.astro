@@ -2,7 +2,9 @@
 /**
  * La cabecera de la portada, con dos añadidos: enlaces a las herramientas y
  * al blog, y el selector de idioma, que lleva a la misma página en el idioma
- * elegido (las alternativas las calcula la página).
+ * elegido (las alternativas las calcula la página). Los precios y GitHub no
+ * van sueltos: los reúne «usar Andarama», que explica las tres maneras de
+ * usarlo y deja los precios dentro de la versión de pago.
  */
 import { LANGS, langName, pagePath, t, type Lang } from "../i18n";
 
@@ -25,11 +27,10 @@ const byLang = new Map(alternates.map((a) => [a.lang, a.path]));
     <a href={`${home}#visor`}>{t(lang, "nav.visor")}</a>
     <a href={`${home}#gafas`}>{t(lang, "nav.gafas")}</a>
     <a href={`${home}#docencia`}>{t(lang, "nav.docencia")}</a>
-    <a href={pagePath(lang, "precios")}>{t(lang, "nav.precios")}</a>
+    <a href={pagePath(lang, "usar")}>{t(lang, "nav.usar")}</a>
     <a href={pagePath(lang, "herramientas")}>{t(lang, "nav.herramientas")}</a>
     <a href={pagePath(lang, "blog")}>{t(lang, "nav.blog")}</a>
     <a href="https://docs.andarama.com">{t(lang, "nav.documentacion")}</a>
-    <a href="https://github.com/joseluissaorin/andarama">{t(lang, "nav.github")}</a>
     <details class="idiomas">
       <summary><span class="vh">{t(lang, "comunes.idioma")}: </span>{lang}</summary>
       <ul class="idiomas__lista">

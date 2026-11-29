@@ -76,6 +76,7 @@ export type PageKey =
   | "wordpress"
   | "privacidad"
   | "precios"
+  | "usar"
   | "inmobiliaria"
   | "seguridad"
   | "accesibilidad"

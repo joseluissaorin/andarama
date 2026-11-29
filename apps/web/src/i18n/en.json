@@ -20,6 +20,7 @@
     "blog": "blog",
     "autor": "author",
     "precios": "pricing",
+    "usar": "use",
     "avisoLegal": "legal-notice",
     "condiciones": "terms",
     "seguridad": "security",
@@ -49,6 +50,7 @@
     "gafas": "headsets",
     "docencia": "teaching",
     "precios": "pricing",
+    "usar": "use Andarama",
     "herramientas": "tools",
     "blog": "blog",
     "documentacion": "docs",
@@ -83,7 +85,7 @@
     "portada": {
       "subtitulo": "andarama lets me <em>walk</em> through panoramas",
       "explica": "Upload your 360 photos, connect them like you would sketch a floor plan and publish a tour anyone can stroll through from any browser, VR headset included.",
-      "susurro": "open source (EUPL-1.2) · free on your own server · hosted here from $2 a month"
+      "susurro": "open source (EUPL-1.2) · free on your own server · 14-day trial, no card"
     },
     "demo": {
       "titulo": "Walk through a real one",
@@ -305,7 +307,22 @@
     },
     "susurro": "by card, the payment gateway charges in US dollars and your bank does the exchange · invoice in euros on request for institutions · taxes depend on your country · fair use: if usage stops being that of one person or a small team, we talk before cutting anything off"
   },
+  "usar": {
+    "titulo": "Three ways to use Andarama",
+    "texto": "It is the same software in all three cases, with the full editor, virtual reality and export. What changes is where it lives and who looks after it.",
+    "modos": [
+      { "etiqueta": "Free · open source", "titulo": "Install it on your own server", "texto": "Andarama is open source (EUPL-1.2). You install it on your server, in your own Cloudflare account or as a desktop app, with no fees and no limits other than the ones you set. Your tours and your data stay in your installation.", "boton": "Installation guide", "enlaces": ["The code, on GitHub", "What being open source means"] },
+      { "etiqueta": "Free · no card", "titulo": "Free 14-day trial", "texto": "To get to know it without installing anything: create an account on andarama.com and use the full editor for 14 days, with one tour and 500 MB of media. Nothing is charged when it ends, and whatever you made can be exported.", "boton": "Start the trial" },
+      { "etiqueta": "Paid", "titulo": "Paid version on andarama.com", "texto": "If you would rather not maintain a server, we host your tours on our installation and take care of backups and updates. There are plans for creating tours and for teaching with them.", "boton": "See plans and pricing" }
+    ],
+    "nota": "Whichever you choose, any tour can be exported as a static package that works on any hosting, without depending on Andarama: <a href=\"{exportar}\">how to export</a>."
+  },
   "paginas": {
+    "usar": {
+      "title": "Use Andarama: on your own server, with the free trial or on andarama.com | andarama",
+      "description": "Three ways to use Andarama: install it for free on your own server (open source, EUPL-1.2), try it for 14 days on andarama.com with no card, or use the paid version hosted on andarama.com.",
+      "h1": "Three ways to use Andarama"
+    },
     "formacion": {
       "title": "Immersive training with 360 virtual tours | andarama",
       "description": "Immersive training for companies, vocational schools and universities: 360 tours with quizzes, SCORM and virtual reality. Safety training, onboarding and simulated practice.",

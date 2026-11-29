@@ -20,6 +20,7 @@
     "blog": "blog",
     "autor": "auteur",
     "precios": "tarifs",
+    "usar": "utiliser",
     "avisoLegal": "mentions-legales",
     "condiciones": "conditions",
     "seguridad": "securite",
@@ -49,6 +50,7 @@
     "gafas": "casque",
     "docencia": "enseignement",
     "precios": "tarifs",
+    "usar": "utiliser Andarama",
     "herramientas": "outils",
     "blog": "blog",
     "documentacion": "documentation",
@@ -83,7 +85,7 @@
     "portada": {
       "subtitulo": "andarama me laisse <em>marcher</em> dans les panoramas",
       "explica": "Envoie tes photos 360, relie-les comme on trace un plan et publie une visite qui se parcourt depuis n’importe quel navigateur, y compris avec un casque de réalité virtuelle.",
-      "susurro": "open source (EUPL-1.2) · gratuit sur ton serveur · hébergé ici dès 2 $ par mois"
+      "susurro": "open source (EUPL-1.2) · gratuit sur ton serveur · essai de 14 jours sans carte"
     },
     "demo": {
       "titulo": "Marche dans une vraie visite",
@@ -304,7 +306,22 @@
     },
     "susurro": "par carte, la passerelle de paiement facture en dollars et la banque fait le change · facture en euros sur demande pour les institutions · taxes selon ton pays · usage raisonnable : si l’usage cesse d’être celui d’une personne ou d’une petite équipe, on en parle avant de couper quoi que ce soit"
   },
+  "usar": {
+    "titulo": "Trois façons d’utiliser Andarama",
+    "texto": "C’est le même logiciel dans les trois cas, avec l’éditeur complet, la réalité virtuelle et l’export. Ce qui change, c’est où il tourne et qui s’en occupe.",
+    "modos": [
+      { "etiqueta": "Gratuit · open source", "titulo": "Installation sur ton propre serveur", "texto": "Andarama est open source (EUPL-1.2). Tu l’installes sur ton serveur, dans ton propre compte Cloudflare ou comme application de bureau, sans abonnement et sans autres limites que celles que tu fixes. Tes visites et tes données restent dans ton installation.", "boton": "Guide d’installation", "enlaces": ["Le code, sur GitHub", "Ce que veut dire open source"] },
+      { "etiqueta": "Gratuit · sans carte", "titulo": "Essai gratuit de 14 jours", "texto": "Pour le découvrir sans rien installer : tu crées un compte sur andarama.com et tu utilises l’éditeur complet pendant 14 jours, avec une visite et 500 Mo de médias. À la fin, rien n’est facturé et ce que tu as fait peut être exporté.", "boton": "Commencer l’essai" },
+      { "etiqueta": "Payant", "titulo": "Version payante sur andarama.com", "texto": "Si tu préfères ne pas gérer de serveur, nous hébergeons tes visites sur notre installation et nous nous occupons des sauvegardes et des mises à jour. Il y a des formules pour créer des visites et pour enseigner avec elles.", "boton": "Voir les formules et les tarifs" }
+    ],
+    "nota": "Quel que soit ton choix, toute visite s’exporte en un paquet statique qui fonctionne sur n’importe quel hébergement, sans dépendre d’Andarama : <a href=\"{exportar}\">comment exporter</a>."
+  },
   "paginas": {
+    "usar": {
+      "title": "Utiliser Andarama : sur ton serveur, avec l’essai gratuit ou sur andarama.com | andarama",
+      "description": "Trois façons d’utiliser Andarama : l’installer gratuitement sur ton serveur (open source, EUPL-1.2), l’essayer 14 jours sur andarama.com sans carte ou utiliser la version payante hébergée sur andarama.com.",
+      "h1": "Trois façons d’utiliser Andarama"
+    },
     "formacion": {
       "title": "Formation immersive avec des visites 360 | andarama",
       "description": "Formation immersive pour les entreprises, les lycées professionnels et les universités : visites 360 avec quiz, SCORM et réalité virtuelle. Prévention des risques, accueil des nouveaux arrivants et exercices simulés.",

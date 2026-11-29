@@ -9,7 +9,7 @@ import editor from "../assets/editor.jpg";
 import grafo from "../assets/grafo.png";
 import proyectos from "../assets/proyectos.png";
 import visor from "../assets/visor.jpg";
-import Precios from "./Precios.astro";
+import Modos from "./Modos.astro";
 import Preguntas from "./Preguntas.astro";
 import { pagePath, t, tv, type Lang } from "../i18n";
 
@@ -242,8 +242,8 @@ const iconos = [
   </div>
 </section>
 
-<!-- Lo que cuesta -->
-<Precios lang={lang} />
+<!-- Cómo usarlo: lo libre primero; los precios, solo dentro de la tercera opción -->
+<Modos lang={lang} />
 
 <!-- Preguntas: las que llegan por correo -->
 <Preguntas titulo={t(lang, "home.faq.titulo")} lista={faq} />

@@ -13,6 +13,7 @@ import Aula from "../plantillas/Aula.astro";
 import WordPress from "../plantillas/WordPress.astro";
 import Privacidad from "../plantillas/Privacidad.astro";
 import PaginaPrecios from "../plantillas/PaginaPrecios.astro";
+import Usar from "../plantillas/Usar.astro";
 import Prosa from "../plantillas/Prosa.astro";
 import Inmobiliaria from "../plantillas/Inmobiliaria.astro";
 import Herramientas from "../plantillas/Herramientas.astro";
@@ -43,6 +44,7 @@ const esProsa = (key: string): key is ClaveProsa => (PROSA as readonly string[])
 {ruta.kind === "pagina" && ruta.key === "wordpress" && <WordPress lang={ruta.lang} />}
 {ruta.kind === "pagina" && ruta.key === "privacidad" && <Privacidad lang={ruta.lang} />}
 {ruta.kind === "pagina" && ruta.key === "precios" && <PaginaPrecios lang={ruta.lang} />}
+{ruta.kind === "pagina" && ruta.key === "usar" && <Usar lang={ruta.lang} />}
 {ruta.kind === "pagina" && ruta.key === "inmobiliaria" && <Inmobiliaria lang={ruta.lang} />}
 {ruta.kind === "pagina" && esProsa(ruta.key) && <Prosa lang={ruta.lang} pageKey={ruta.key} />}
 {ruta.kind === "pagina" && ruta.key === "herramientas" && <Herramientas lang={ruta.lang} />}

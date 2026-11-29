@@ -59,6 +59,7 @@ export const PAGE_KEYS: PageKey[] = [
   "wordpress",
   "privacidad",
   "precios",
+  "usar",
   "inmobiliaria",
   "seguridad",
   "accesibilidad",
